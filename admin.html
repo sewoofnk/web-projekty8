@@ -20,6 +20,8 @@
     .site-row.off span { color: var(--clr-muted); text-decoration: line-through; }
     .site-row button { flex: none; cursor: pointer; font: inherit; padding: 0.35rem 0.8rem; border-radius: 0.5rem;
       border: 1px solid var(--clr-border-hover); background: var(--clr-surface); color: var(--clr-text); }
+    details { margin-top: 1.5rem; }
+    summary { cursor: pointer; color: var(--clr-muted); }
     [hidden] { display: none !important; }
   </style>
 </head>
@@ -28,11 +30,19 @@
     <p><a class="card-link" href="index.html">← Späť na stránku</a></p>
     <h1>Správa stránok</h1>
 
-    <form class="contact-form" id="login">
-      <label for="key">Admin kľúč</label>
-      <input type="password" id="key" required autocomplete="current-password">
-      <button type="submit" class="download-btn contact-submit">Prihlásiť</button>
-    </form>
+    <div id="signin">
+      <div class="contact-form">
+        <button type="button" class="download-btn contact-submit" id="passkey-login">Prihlásiť odtlačkom / PIN-om</button>
+      </div>
+      <details>
+        <summary>Prvé nastavenie zariadenia (admin kľúč)</summary>
+        <form class="contact-form" id="login">
+          <label for="key">Admin kľúč</label>
+          <input type="password" id="key" required autocomplete="current-password">
+          <button type="submit" class="download-btn contact-submit">Prihlásiť kľúčom</button>
+        </form>
+      </details>
+    </div>
 
     <p class="form-status" id="status" role="status" aria-live="polite"></p>
 
@@ -50,6 +60,13 @@
 
       <h2>Stránky na portáli</h2>
       <div id="list"></div>
+
+      <h2>Prihlásenie</h2>
+      <div class="contact-form">
+        <button type="button" class="download-btn contact-submit" id="passkey-add">Pridať toto zariadenie</button>
+        <button type="button" class="download-btn contact-submit" id="logout">Odhlásiť</button>
+        <button type="button" class="download-btn contact-submit" id="passkey-reset">Zrušiť všetky zariadenia</button>
+      </div>
     </div>
   </main>
 
@@ -63,10 +80,12 @@
       $('status').className = 'form-status' + (cls ? ' ' + cls : '');
     }
 
-    function send(body) {
-      return fetch('/api/sites', {
+    function send(body, url) {
+      var headers = { 'Content-Type': 'application/json' };
+      if (key) headers['X-Admin-Key'] = key;
+      return fetch(url || '/api/sites', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'X-Admin-Key': key },
+        headers: headers,
         body: JSON.stringify(body)
       }).then(function (r) {
         return r.json().then(function (data) {
@@ -77,6 +96,7 @@
     }
 
     function fail(e) {
+      if (e.name === 'NotAllowedError') return say('Overenie bolo zrušené.', 'error');
       say(e instanceof SyntaxError || e instanceof TypeError ? 'API nie je dostupné.' : e.message, 'error');
     }
 
@@ -112,25 +132,83 @@
       });
     }
 
-    function login(value) {
-      key = value;
-      Promise.all([
+    function auth(body) { return send(body, '/api/auth'); }
+
+    // Prevod medzi base64url (server) a binárnymi dátami (prehliadač)
+    function toB64(buf) {
+      return btoa(String.fromCharCode.apply(null, new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+    function fromB64(s) {
+      return Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), function (c) { return c.charCodeAt(0); });
+    }
+
+    async function passkeyLogin() {
+      var start = await auth({ action: 'challenge' });
+      if (!start.ids.length) throw new Error('Zatiaľ nie je pridané žiadne zariadenie. Použite prvé nastavenie nižšie.');
+      var cred = await navigator.credentials.get({ publicKey: {
+        challenge: fromB64(start.challenge),
+        allowCredentials: start.ids.map(function (id) { return { type: 'public-key', id: fromB64(id) }; }),
+        userVerification: 'required'
+      } });
+      await auth({
+        action: 'login', id: toB64(cred.rawId),
+        clientDataJSON: toB64(cred.response.clientDataJSON),
+        authenticatorData: toB64(cred.response.authenticatorData),
+        signature: toB64(cred.response.signature)
+      });
+    }
+
+    async function passkeyAdd() {
+      var start = await auth({ action: 'challenge' });
+      var cred = await navigator.credentials.create({ publicKey: {
+        challenge: fromB64(start.challenge),
+        rp: { name: 'molej.dev' },
+        user: { id: new TextEncoder().encode('admin'), name: 'admin', displayName: 'Správca' },
+        pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }],
+        authenticatorSelection: { residentKey: 'preferred', userVerification: 'required' }
+      } });
+      await auth({
+        action: 'register', id: toB64(cred.rawId),
+        clientDataJSON: toB64(cred.response.clientDataJSON),
+        publicKey: toB64(cred.response.getPublicKey()),
+        alg: cred.response.getPublicKeyAlgorithm()
+      });
+    }
+
+    function enter() {
+      return Promise.all([
         send({ action: 'check' }),
         fetch('index.html').then(function (r) { return r.text(); })
       ]).then(function (res) {
+        $('key').value = '';
         var doc = new DOMParser().parseFromString(res[1], 'text/html');
         builtIn = Array.from(doc.querySelectorAll('.cards-grid .card h3'), function (h) { return h.textContent.trim(); });
-        try { sessionStorage.setItem('adminKey', key); } catch (e) {}
-        $('login').hidden = true;
+        $('signin').hidden = true;
         $('panel').hidden = false;
         say('');
         render(res[0]);
-      }).catch(fail);
+      });
     }
 
     $('login').addEventListener('submit', function (e) {
       e.preventDefault();
-      login($('key').value);
+      key = $('key').value;
+      enter().catch(fail);
+    });
+
+    $('passkey-login').addEventListener('click', function () {
+      say('');
+      passkeyLogin().then(enter).catch(fail);
+    });
+    $('passkey-add').addEventListener('click', function () {
+      passkeyAdd().then(function () { say('Zariadenie pridané. Nabudúce stačí odtlačok alebo PIN.', 'ok'); }).catch(fail);
+    });
+    $('logout').addEventListener('click', function () {
+      auth({ action: 'logout' }).then(function () { location.reload(); }).catch(fail);
+    });
+    $('passkey-reset').addEventListener('click', function () {
+      if (!confirm('Zrušiť prihlásenie na všetkých zariadeniach?')) return;
+      auth({ action: 'reset' }).then(function () { say('Všetky zariadenia boli zrušené.', 'ok'); }).catch(fail);
     });
 
     $('add').addEventListener('submit', function (e) {
@@ -140,10 +218,8 @@
         .catch(fail);
     });
 
-    try {
-      var saved = sessionStorage.getItem('adminKey');
-      if (saved) login(saved);
-    } catch (e) {}
+    // Platná relácia (7 dní) prihlási automaticky.
+    enter().catch(function () {});
   </script>
 </body>
 </html>

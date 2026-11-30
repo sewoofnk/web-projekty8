@@ -1,6 +1,8 @@
 // GET  /api/sites – verejný zoznam pridaných a skrytých stránok
-// POST /api/sites – zmena zoznamu, len správca (hlavička X-Admin-Key = premenná ADMIN_KEY)
+// POST /api/sites – zmena zoznamu, len správca (pozri _lib/auth.js)
 // Dáta sú v KV (väzba SIGNUPS) pod kľúčom "_sites".
+import { isAdmin } from '../_lib/auth.js';
+
 const KEY = '_sites';
 const headers = { 'Cache-Control': 'no-store' };
 const reply = (data, status = 200) => Response.json(data, { status, headers });
@@ -15,8 +17,8 @@ export async function onRequestGet({ env }) {
 }
 
 export async function onRequestPost({ request, env }) {
-  if (!env.ADMIN_KEY || request.headers.get('X-Admin-Key') !== env.ADMIN_KEY) {
-    return reply({ error: 'Zlý kľúč' }, 401);
+  if (!(await isAdmin(request, env))) {
+    return reply({ error: 'Zlý kľúč alebo vypršané prihlásenie' }, 401);
   }
   const body = await request.json().catch(() => null);
   const action = body?.action;
