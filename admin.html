@@ -30,6 +30,10 @@
     <p><a class="card-link" href="index.html">← Späť na stránku</a></p>
     <h1>Správa stránok</h1>
 
+    <div class="contact-form" id="setup" hidden>
+      <button type="button" class="download-btn contact-submit" id="setup-add">Nastaviť toto zariadenie</button>
+    </div>
+
     <div id="signin">
       <div class="contact-form">
         <button type="button" class="download-btn contact-submit" id="passkey-login">Prihlásiť odtlačkom / PIN-om</button>
@@ -72,6 +76,7 @@
 
   <script>
     var key = '';
+    var setupCode = (/^#setup=([\w-]+)$/.exec(location.hash) || [])[1];
     var builtIn = [];
     var $ = function (id) { return document.getElementById(id); };
 
@@ -83,6 +88,7 @@
     function send(body, url) {
       var headers = { 'Content-Type': 'application/json' };
       if (key) headers['X-Admin-Key'] = key;
+      if (setupCode) headers['X-Setup-Code'] = setupCode;
       return fetch(url || '/api/sites', {
         method: 'POST',
         headers: headers,
@@ -217,6 +223,19 @@
         .then(function (data) { $('add').reset(); render(data); say('Pridané.', 'ok'); })
         .catch(fail);
     });
+
+    if (setupCode) {
+      $('setup').hidden = false;
+      $('signin').hidden = true;
+      $('setup-add').addEventListener('click', function () {
+        passkeyAdd().then(function () {
+          setupCode = '';
+          history.replaceState(null, '', location.pathname);
+          $('setup').hidden = true;
+          return enter();
+        }).then(function () { say('Hotovo. Nabudúce stačí odtlačok alebo PIN.', 'ok'); }).catch(fail);
+      });
+    }
 
     // Platná relácia (7 dní) prihlási automaticky.
     enter().catch(function () {});

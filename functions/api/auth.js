@@ -2,6 +2,16 @@
 // Akcie: challenge, login, logout; register a reset len pre prihláseného správcu.
 import { b64u, unb64u, sha256, isAdmin, cookieToken, sessionKey, loadPasskeys } from '../_lib/auth.js';
 
+// Jednorazové nastavenie prvého zariadenia cez odkaz /admin#setup=KÓD.
+// V repozitári je len odtlačok kódu; po prvom použití alebo po termíne neplatí.
+const SETUP = { hash: 'ncl0KVAHKx_yyu3uD-PvVTdmc31iVhybwV9hAzcNS6k', until: 1796155026020 };
+
+async function validSetup(env, request) {
+  const code = request.headers.get('X-Setup-Code');
+  if (!code || Date.now() > SETUP.until || b64u(await sha256(code)) !== SETUP.hash) return false;
+  return (await env.SIGNUPS.get('_setup_used')) !== SETUP.hash;
+}
+
 const SESSION_SECONDS = 7 * 24 * 3600;
 const CHALLENGE_MS = 5 * 60 * 1000;
 const ALGS = {
@@ -73,8 +83,12 @@ async function login(env, request, body) {
   if (!(await crypto.subtle.verify(alg.verifyAs, key, signature, signed))) throw new Error('signature');
 
   await env.SIGNUPS.put(used, '1', { expirationTtl: 600 });
+  return startSession(env, passkey.id);
+}
+
+async function startSession(env, id) {
   const token = b64u(crypto.getRandomValues(new Uint8Array(32)));
-  await env.SIGNUPS.put(await sessionKey(token), JSON.stringify({ id: passkey.id }),
+  await env.SIGNUPS.put(await sessionKey(token), JSON.stringify({ id }),
     { expirationTtl: SESSION_SECONDS });
   return reply({ ok: true }, 200, { 'Set-Cookie': cookie(token, SESSION_SECONDS) });
 }
@@ -101,7 +115,10 @@ export async function onRequestPost({ request, env }) {
     return reply({ ok: true }, 200, { 'Set-Cookie': cookie('', 0) });
   }
 
-  if (!(await isAdmin(request, env))) return reply({ error: 'Najprv sa prihláste' }, 401);
+  const setup = body.action === 'register' && (await validSetup(env, request));
+  if (!setup && !(await isAdmin(request, env))) {
+    return reply({ error: 'Najprv sa prihláste (alebo odkaz už neplatí)' }, 401);
+  }
 
   if (body.action === 'register') {
     try {
@@ -113,7 +130,9 @@ export async function onRequestPost({ request, env }) {
     const keys = (await loadPasskeys(env)).filter((k) => k.id !== body.id);
     keys.push({ id: String(body.id), publicKey: body.publicKey, alg: Number(body.alg) });
     await env.SIGNUPS.put('_passkeys', JSON.stringify(keys));
-    return reply({ ok: true });
+    if (!setup) return reply({ ok: true });
+    await env.SIGNUPS.put('_setup_used', SETUP.hash);
+    return startSession(env, String(body.id));
   }
   if (body.action === 'reset') {
     await env.SIGNUPS.delete('_passkeys');
