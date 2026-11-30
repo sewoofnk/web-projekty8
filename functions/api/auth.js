@@ -4,7 +4,7 @@ import { b64u, unb64u, sha256, isAdmin, cookieToken, sessionKey, loadPasskeys } 
 
 // Jednorazové nastavenie prvého zariadenia cez odkaz /admin#setup=KÓD.
 // V repozitári je len odtlačok kódu; po prvom použití alebo po termíne neplatí.
-const SETUP = { hash: 'ncl0KVAHKx_yyu3uD-PvVTdmc31iVhybwV9hAzcNS6k', until: 1796155026020 };
+const SETUP = { hash: 'SMRC3HWNXbzHln2WUiV17rU25H1jVoOY-q7sXfIzHMw', until: 1796155372991 };
 
 async function validSetup(env, request) {
   const code = request.headers.get('X-Setup-Code');
