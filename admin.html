@@ -36,7 +36,7 @@
 
     <div id="signin">
       <div class="contact-form">
-        <button type="button" class="download-btn contact-submit" id="passkey-login">Prihlásiť odtlačkom / PIN-om</button>
+        <button type="button" class="download-btn contact-submit" id="passkey-login">Prihlásiť cez Face ID / odtlačok</button>
       </div>
       <details>
         <summary>Prvé nastavenie zariadenia (admin kľúč)</summary>
@@ -171,7 +171,7 @@
         rp: { name: 'molej.dev' },
         user: { id: new TextEncoder().encode('admin'), name: 'admin', displayName: 'Správca' },
         pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }],
-        authenticatorSelection: { residentKey: 'preferred', userVerification: 'required' }
+        authenticatorSelection: { authenticatorAttachment: 'platform', residentKey: 'preferred', userVerification: 'required' }
       } });
       await auth({
         action: 'register', id: toB64(cred.rawId),
@@ -207,7 +207,7 @@
       passkeyLogin().then(enter).catch(fail);
     });
     $('passkey-add').addEventListener('click', function () {
-      passkeyAdd().then(function () { say('Zariadenie pridané. Nabudúce stačí odtlačok alebo PIN.', 'ok'); }).catch(fail);
+      passkeyAdd().then(function () { say('Zariadenie pridané. Nabudúce stačí Face ID, odtlačok alebo PIN.', 'ok'); }).catch(fail);
     });
     $('logout').addEventListener('click', function () {
       auth({ action: 'logout' }).then(function () { location.reload(); }).catch(fail);
@@ -233,7 +233,7 @@
           history.replaceState(null, '', location.pathname);
           $('setup').hidden = true;
           return enter();
-        }).then(function () { say('Hotovo. Nabudúce stačí odtlačok alebo PIN.', 'ok'); }).catch(fail);
+        }).then(function () { say('Hotovo. Nabudúce stačí Face ID, odtlačok alebo PIN.', 'ok'); }).catch(fail);
       });
     }
 
