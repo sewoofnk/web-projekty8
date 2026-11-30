@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Správa stránok | molej.dev</title>
+  <meta name="theme-color" content="#0f0f13">
+  <script src="theme.js"></script>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .admin { max-width: 640px; padding-top: 2.5rem; padding-bottom: 3rem; }
+    .admin h1, .admin h2 { margin-bottom: 1rem; }
+    .admin h2 { margin-top: 2rem; font-size: 1.1rem; }
+    .admin .contact-form { padding-top: 0; }
+    .site-row { display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+      padding: 0.7rem 0; border-bottom: 1px solid var(--clr-border); }
+    .site-row span { min-width: 0; overflow-wrap: anywhere; }
+    .site-row.off span { color: var(--clr-muted); text-decoration: line-through; }
+    .site-row button { flex: none; cursor: pointer; font: inherit; padding: 0.35rem 0.8rem; border-radius: 0.5rem;
+      border: 1px solid var(--clr-border-hover); background: var(--clr-surface); color: var(--clr-text); }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <main class="container admin">
+    <p><a class="card-link" href="index.html">← Späť na stránku</a></p>
+    <h1>Správa stránok</h1>
+
+    <form class="contact-form" id="login">
+      <label for="key">Admin kľúč</label>
+      <input type="password" id="key" required autocomplete="current-password">
+      <button type="submit" class="download-btn contact-submit">Prihlásiť</button>
+    </form>
+
+    <p class="form-status" id="status" role="status" aria-live="polite"></p>
+
+    <div id="panel" hidden>
+      <h2>Pridať stránku</h2>
+      <form class="contact-form" id="add">
+        <label for="name">Názov</label>
+        <input type="text" id="name" required maxlength="60">
+        <label for="url">Odkaz</label>
+        <input type="text" id="url" required placeholder="https://…">
+        <label for="desc">Popis</label>
+        <textarea id="desc" rows="3" maxlength="300"></textarea>
+        <button type="submit" class="download-btn contact-submit">Pridať</button>
+      </form>
+
+      <h2>Stránky na portáli</h2>
+      <div id="list"></div>
+    </div>
+  </main>
+
+  <script>
+    var key = '';
+    var builtIn = [];
+    var $ = function (id) { return document.getElementById(id); };
+
+    function say(text, cls) {
+      $('status').textContent = text;
+      $('status').className = 'form-status' + (cls ? ' ' + cls : '');
+    }
+
+    function send(body) {
+      return fetch('/api/sites', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-Admin-Key': key },
+        body: JSON.stringify(body)
+      }).then(function (r) {
+        return r.json().then(function (data) {
+          if (!r.ok) throw new Error(data.error);
+          return data;
+        });
+      });
+    }
+
+    function fail(e) {
+      say(e instanceof SyntaxError || e instanceof TypeError ? 'API nie je dostupné.' : e.message, 'error');
+    }
+
+    function row(label, button, off, onClick) {
+      var div = document.createElement('div');
+      div.className = 'site-row' + (off ? ' off' : '');
+      var span = document.createElement('span');
+      span.textContent = label;
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.textContent = button;
+      btn.addEventListener('click', onClick);
+      div.append(span, btn);
+      $('list').append(div);
+    }
+
+    function change(body, done) {
+      send(body).then(function (data) { render(data); say(done, 'ok'); }).catch(fail);
+    }
+
+    function render(data) {
+      $('list').textContent = '';
+      builtIn.forEach(function (name) {
+        var off = data.hidden.indexOf(name) !== -1;
+        row(name, off ? 'Obnoviť' : 'Odstrániť', off, function () {
+          change({ action: off ? 'show' : 'hide', name: name }, off ? 'Obnovené.' : 'Odstránené.');
+        });
+      });
+      data.added.forEach(function (site) {
+        row(site.name + ' – ' + site.url, 'Odstrániť', false, function () {
+          if (confirm('Natrvalo odstrániť „' + site.name + '“?')) change({ action: 'remove', id: site.id }, 'Odstránené.');
+        });
+      });
+    }
+
+    function login(value) {
+      key = value;
+      Promise.all([
+        send({ action: 'check' }),
+        fetch('index.html').then(function (r) { return r.text(); })
+      ]).then(function (res) {
+        var doc = new DOMParser().parseFromString(res[1], 'text/html');
+        builtIn = Array.from(doc.querySelectorAll('.cards-grid .card h3'), function (h) { return h.textContent.trim(); });
+        try { sessionStorage.setItem('adminKey', key); } catch (e) {}
+        $('login').hidden = true;
+        $('panel').hidden = false;
+        say('');
+        render(res[0]);
+      }).catch(fail);
+    }
+
+    $('login').addEventListener('submit', function (e) {
+      e.preventDefault();
+      login($('key').value);
+    });
+
+    $('add').addEventListener('submit', function (e) {
+      e.preventDefault();
+      send({ action: 'add', name: $('name').value, url: $('url').value, desc: $('desc').value })
+        .then(function (data) { $('add').reset(); render(data); say('Pridané.', 'ok'); })
+        .catch(fail);
+    });
+
+    try {
+      var saved = sessionStorage.getItem('adminKey');
+      if (saved) login(saved);
+    } catch (e) {}
+  </script>
+</body>
+</html>

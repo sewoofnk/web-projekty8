@@ -11,7 +11,7 @@ export async function onRequestGet({ request, env }) {
   do {
     const page = await env.SIGNUPS.list({ cursor });
     const rows = await Promise.all(page.keys.map((k) => env.SIGNUPS.get(k.name, 'json')));
-    emails.push(...rows.filter(Boolean));
+    emails.push(...rows.filter((r) => r?.email));
     cursor = page.list_complete ? undefined : page.cursor;
   } while (cursor);
   emails.sort((a, b) => String(b.date).localeCompare(String(a.date)));

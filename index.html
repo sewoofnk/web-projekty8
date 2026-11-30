@@ -440,7 +440,7 @@ async function downloadJutube() {
   <script>
     // Jemné naklonenie odkazových kariet podľa polohy myši
     var maxTilt = 6;
-    document.querySelectorAll('a.card').forEach(function (card) {
+    window.bindTilt = function (card) {
       function tilt(e) {
         var r = card.getBoundingClientRect();
         var x = (e.clientX - r.left) / r.width - 0.5;
@@ -462,7 +462,8 @@ async function downloadJutube() {
       ['pointerleave', 'pointerup', 'pointercancel'].forEach(function (ev) {
         card.addEventListener(ev, reset);
       });
-    });
+    };
+    document.querySelectorAll('a.card').forEach(window.bindTilt);
 
     var projectCards = document.querySelectorAll('.cards-grid .card:not(#kontakt)').length;
     document.getElementById('project-count').textContent = projectCards;
@@ -507,6 +508,8 @@ async function downloadJutube() {
         .then(function () { btn.disabled = false; });
     });
   </script>
+
+  <script src="sites.js"></script>
 
 </body>
 </html>
