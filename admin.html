@@ -14,12 +14,17 @@
     .admin h1, .admin h2 { margin-bottom: 1rem; }
     .admin h2 { margin-top: 2rem; font-size: 1.1rem; }
     .admin .contact-form { padding-top: 0; }
-    .site-row { display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+    .site-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem;
       padding: 0.7rem 0; border-bottom: 1px solid var(--clr-border); }
-    .site-row span { min-width: 0; overflow-wrap: anywhere; }
-    .site-row.off span { color: var(--clr-muted); text-decoration: line-through; }
-    .site-row button { flex: none; cursor: pointer; font: inherit; padding: 0.35rem 0.8rem; border-radius: 0.5rem;
+    .site-row span.label { flex: 1 1 12rem; min-width: 0; overflow-wrap: anywhere; }
+    .site-row.off span.label { color: var(--clr-muted); text-decoration: line-through; }
+    .site-row button, .site-row select, .symbols button { flex: none; cursor: pointer; font: inherit; padding: 0.35rem 0.8rem; border-radius: 0.5rem;
       border: 1px solid var(--clr-border-hover); background: var(--clr-surface); color: var(--clr-text); }
+    .admin select { font: inherit; padding: 0.6rem; border-radius: 0.5rem; border: 1px solid var(--clr-border-hover);
+      background: var(--clr-surface-2); color: var(--clr-text); }
+    .symbols { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+    #html { font-family: ui-monospace, Consolas, monospace; font-size: 0.85rem; }
+    #preview { width: 100%; height: 320px; border: 1px solid var(--clr-border-hover); border-radius: 0.5rem; background: #fff; }
     details { margin-top: 1.5rem; }
     summary { cursor: pointer; color: var(--clr-muted); }
     [hidden] { display: none !important; }
@@ -51,15 +56,47 @@
     <p class="form-status" id="status" role="status" aria-live="polite"></p>
 
     <div id="panel" hidden>
-      <h2>Pridať stránku</h2>
+      <h2 id="form-title">Pridať stránku</h2>
       <form class="contact-form" id="add">
         <label for="name">Názov</label>
         <input type="text" id="name" required maxlength="60">
         <label for="url">Odkaz</label>
-        <input type="text" id="url" required placeholder="https://…">
+        <input type="text" id="url" placeholder="https://… (alebo nechajte prázdne a vložte HTML)">
+        <details id="html-box">
+          <summary>HTML stránka: nahrať súbor alebo napísať (na webe sa dá otvoriť aj stiahnuť)</summary>
+          <div class="contact-form">
+            <label for="file">Súbor .html</label>
+            <input type="file" id="file" accept=".html,.htm,text/html">
+            <label for="html">Kód stránky</label>
+            <textarea id="html" rows="12" spellcheck="false" autocapitalize="off" placeholder="<h1>Ahoj</h1>"></textarea>
+            <button type="button" class="download-btn contact-submit" id="preview-btn">Náhľad</button>
+            <iframe id="preview" title="Náhľad stránky" sandbox="allow-scripts" hidden></iframe>
+          </div>
+        </details>
         <label for="desc">Popis</label>
         <textarea id="desc" rows="3" maxlength="300"></textarea>
-        <button type="submit" class="download-btn contact-submit">Pridať</button>
+        <label for="icon">Symbol (emoji, prázdne = pôvodná ikona)</label>
+        <input type="text" id="icon" maxlength="16">
+        <div class="symbols" id="symbols"></div>
+        <label for="color">Farba symbolu</label>
+        <select id="color">
+          <option value="">Pôvodná</option>
+          <option value="#7c3aed">Fialová</option>
+          <option value="#3b82f6">Modrá</option>
+          <option value="#06b6d4">Tyrkysová</option>
+          <option value="#22c55e">Zelená</option>
+          <option value="#f59e0b">Oranžová</option>
+          <option value="#ef4444">Červená</option>
+          <option value="#ec4899">Ružová</option>
+        </select>
+        <label for="state">Stav</label>
+        <select id="state">
+          <option value="active">🟢 Aktívny</option>
+          <option value="soon">🟠 Pripravuje sa</option>
+          <option value="inactive">🔴 Neaktívny</option>
+        </select>
+        <button type="submit" class="download-btn contact-submit" id="save">Pridať</button>
+        <button type="button" class="download-btn contact-submit" id="cancel" hidden>Zrušiť úpravu</button>
       </form>
 
       <h2>Stránky na portáli</h2>
@@ -106,35 +143,142 @@
       say(e instanceof SyntaxError || e instanceof TypeError ? 'API nie je dostupné.' : e.message, 'error');
     }
 
-    function row(label, button, off, onClick) {
-      var div = document.createElement('div');
-      div.className = 'site-row' + (off ? ' off' : '');
-      var span = document.createElement('span');
-      span.textContent = label;
+    var FIELDS = ['name', 'url', 'desc', 'icon', 'color'];
+    var editing = null; // upravovaná položka zoznamu
+    var filename = '';
+    var loadedHtml = ''; // pôvodný kód upravovanej stránky
+    var current = null; // posledné dáta zo servera
+
+    // Zjednotí pôvodné aj pridané stránky do jedného tvaru.
+    function items(data) {
+      return builtIn.map(function (original) {
+        var changes = data.edits[original.name] || {};
+        var values = Object.assign({ icon: '', color: '' }, original, changes);
+        values.status = changes.status || original.status;
+        return { original: original, values: values, hidden: data.hidden.indexOf(original.name) !== -1 };
+      }).concat(data.added.map(function (site) {
+        return { id: site.id, values: Object.assign({ icon: '', color: '', status: 'active' }, site, { status: site.status || 'active' }) };
+      }));
+    }
+
+    // Pri pôvodnej stránke sa posielajú len polia, ktoré sa líšia od HTML.
+    function request(item, values) {
+      if (!item.original) return Object.assign({ action: 'update', id: item.id }, values);
+      var body = { action: 'edit', target: item.original.name };
+      Object.keys(values).forEach(function (k) {
+        body[k] = values[k] === (item.original[k] || '') ? '' : values[k];
+      });
+      if (values.html) Object.assign(body, { html: values.html, filename: values.filename });
+      return body;
+    }
+
+    function button(text, onClick) {
       var btn = document.createElement('button');
       btn.type = 'button';
-      btn.textContent = button;
+      btn.textContent = text;
       btn.addEventListener('click', onClick);
-      div.append(span, btn);
-      $('list').append(div);
+      return btn;
     }
 
     function change(body, done) {
-      send(body).then(function (data) { render(data); say(done, 'ok'); }).catch(fail);
+      return send(body).then(function (data) { stopEditing(); render(data); say(done, 'ok'); })
+        .catch(function (e) { fail(e); if (current) render(current); });
+    }
+
+    function startEditing(item) {
+      editing = item;
+      FIELDS.forEach(function (k) { $(k).value = item.values[k] || ''; });
+      $('state').value = item.values.status;
+      loadHtml(item);
+      $('form-title').textContent = 'Upraviť: ' + item.values.name;
+      $('save').textContent = 'Uložiť zmeny';
+      $('cancel').hidden = false;
+      say('');
+      $('form-title').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    // Pri úprave nahranej stránky načíta jej kód, aby sa dal prepísať.
+    function loadHtml(item) {
+      filename = loadedHtml = '';
+      $('file').value = $('html').value = '';
+      $('preview').hidden = true;
+      var isFile = /^\/p\//.test(item.values.url);
+      $('html-box').open = isFile;
+      if (!isFile) return;
+      fetch(item.values.url + '?download').then(function (r) {
+        if (!r.ok) throw new Error('Kód stránky sa nepodarilo načítať.');
+        var match = /UTF-8''([^;]+)/.exec(r.headers.get('Content-Disposition') || '');
+        if (match) filename = decodeURIComponent(match[1]);
+        return r.text();
+      }).then(function (code) {
+        if (editing !== item) return;
+        // textarea mení konce riadkov, preto sa porovnáva s jej hodnotou
+        $('html').value = code;
+        loadedHtml = $('html').value;
+      }).catch(fail);
+    }
+
+    function stopEditing() {
+      editing = null;
+      $('add').reset();
+      filename = loadedHtml = '';
+      $('html-box').open = false;
+      $('preview').hidden = true;
+      $('form-title').textContent = 'Pridať stránku';
+      $('save').textContent = 'Pridať';
+      $('cancel').hidden = true;
+    }
+
+    function row(item) {
+      var v = item.values;
+      var div = document.createElement('div');
+      div.className = 'site-row' + (item.hidden ? ' off' : '');
+
+      var dot = document.createElement('i');
+      dot.className = 'status-dot status-' + v.status;
+      var label = document.createElement('span');
+      label.className = 'label';
+      label.textContent = (v.icon ? v.icon + ' ' : '') + v.name;
+
+      var state = $('state').cloneNode(true);
+      state.removeAttribute('id');
+      state.setAttribute('aria-label', 'Stav: ' + v.name);
+      state.value = v.status;
+      state.addEventListener('change', function () {
+        change(request(item, Object.assign({}, v, { status: state.value })), 'Stav zmenený.');
+      });
+
+      div.append(dot, label, state, button('Upraviť', function () { startEditing(item); }));
+      if (item.original) {
+        div.append(button(item.hidden ? 'Obnoviť' : 'Odstrániť', function () {
+          change({ action: item.hidden ? 'show' : 'hide', name: item.original.name }, item.hidden ? 'Obnovené.' : 'Odstránené.');
+        }));
+      } else {
+        div.append(button('Odstrániť', function () {
+          if (confirm('Natrvalo odstrániť „' + v.name + '“?')) change({ action: 'remove', id: item.id }, 'Odstránené.');
+        }));
+      }
+      $('list').append(div);
     }
 
     function render(data) {
+      current = data;
       $('list').textContent = '';
-      builtIn.forEach(function (name) {
-        var off = data.hidden.indexOf(name) !== -1;
-        row(name, off ? 'Obnoviť' : 'Odstrániť', off, function () {
-          change({ action: off ? 'show' : 'hide', name: name }, off ? 'Obnovené.' : 'Odstránené.');
-        });
-      });
-      data.added.forEach(function (site) {
-        row(site.name + ' – ' + site.url, 'Odstrániť', false, function () {
-          if (confirm('Natrvalo odstrániť „' + site.name + '“?')) change({ action: 'remove', id: site.id }, 'Odstránené.');
-        });
+      items(data).forEach(row);
+    }
+
+    // Pôvodné stránky sa čítajú priamo z hlavnej stránky.
+    function readBuiltIn(html) {
+      var doc = new DOMParser().parseFromString(html, 'text/html');
+      return Array.from(doc.querySelectorAll('.cards-grid .card'), function (card) {
+        var a = card.matches('a') ? card : card.querySelector('a.card-link');
+        var desc = card.querySelector('.card-desc');
+        return {
+          name: card.querySelector('h3').textContent.trim(),
+          desc: desc ? desc.textContent.trim() : '',
+          url: a ? new URL(a.getAttribute('href'), location.href).href : '',
+          status: card.dataset.status || 'active'
+        };
       });
     }
 
@@ -187,8 +331,7 @@
         fetch('index.html').then(function (r) { return r.text(); })
       ]).then(function (res) {
         $('key').value = '';
-        var doc = new DOMParser().parseFromString(res[1], 'text/html');
-        builtIn = Array.from(doc.querySelectorAll('.cards-grid .card h3'), function (h) { return h.textContent.trim(); });
+        builtIn = readBuiltIn(res[1]);
         $('signin').hidden = true;
         $('panel').hidden = false;
         say('');
@@ -219,9 +362,41 @@
 
     $('add').addEventListener('submit', function (e) {
       e.preventDefault();
-      send({ action: 'add', name: $('name').value, url: $('url').value, desc: $('desc').value })
-        .then(function (data) { $('add').reset(); render(data); say('Pridané.', 'ok'); })
-        .catch(fail);
+      var values = { status: $('state').value };
+      FIELDS.forEach(function (k) { values[k] = $(k).value.trim(); });
+      var code = $('html').value;
+      // HTML sa posiela, len keď je nové alebo zmenené.
+      if (code.trim() && code !== loadedHtml) {
+        values.html = code;
+        values.filename = filename || values.name;
+      }
+      if (!values.url && !values.html) return say('Zadajte odkaz alebo vložte HTML.', 'error');
+      if (editing) change(request(editing, values), 'Uložené.');
+      else change(Object.assign({ action: 'add' }, values), 'Pridané.');
+    });
+    $('cancel').addEventListener('click', stopEditing);
+    $('file').addEventListener('change', function () {
+      var file = this.files[0];
+      if (!file) return;
+      if (file.size > 1000000) return say('Súbor je väčší ako 1 MB.', 'error');
+      file.text().then(function (code) {
+        filename = file.name;
+        $('html').value = code;
+        if (!$('name').value) $('name').value = file.name.replace(/\.html?$/i, '');
+        say('Súbor načítaný, ešte ho uložte.', 'ok');
+      });
+    });
+    $('preview-btn').addEventListener('click', function () {
+      $('preview').srcdoc = $('html').value;
+      $('preview').hidden = false;
+    });
+
+    ['🎬', '🎵', '📺', '✈️', '⚽', '📊', '💰', '🛒', '☁️', '⚡', '🗺️', '🎮', '📷', '🔧', '⭐', '🌐'].forEach(function (symbol) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.textContent = symbol;
+      btn.addEventListener('click', function () { $('icon').value = symbol; });
+      $('symbols').append(btn);
     });
 
     if (setupCode) {
