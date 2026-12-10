@@ -308,7 +308,7 @@ img,svg{-webkit-user-drag:none}
 
 /* Obrázky ukážok */
 .card-shot{display:block;width:calc(100% + 3.2rem);max-width:none;aspect-ratio:16/10;object-fit:cover;object-position:top;margin:-1.6rem -1.6rem 1.3rem;pointer-events:none}
-.card>.card-shot{position:absolute;top:0;left:0;z-index:1;width:100%;margin:0;opacity:0;transform:scale(1.06);transition:opacity .35s,transform .5s}
+.card>.card-shot{position:absolute;top:0;left:0;z-index:1;width:100%;height:7.4rem;aspect-ratio:auto;object-position:center;margin:0;opacity:0;transform:scale(1.06);transition:opacity .35s,transform .5s}
 .card:hover>.card-shot{opacity:1;transform:none}
 .card.has-shot>.status-dot{z-index:2}
 .card.has-shot:hover>.status-dot{outline:3px solid rgba(0,0,0,.45)}
