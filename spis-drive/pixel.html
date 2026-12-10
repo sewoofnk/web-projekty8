@@ -1085,7 +1085,7 @@ const KEYMAP = { ArrowUp:'up', ArrowDown:'down', ArrowLeft:'left', ArrowRight:'r
 addEventListener('keydown', e => {
   if (KEYMAP[e.code]) { keys[KEYMAP[e.code]] = true; e.preventDefault(); }
   if (e.code === 'KeyR') teleport(nearestCityKey());
-  if (e.code === 'Digit1') teleport(CITIES[location.hash.slice(1)] ? location.hash.slice(1) : 'vlachy');
+  if (e.code === 'Digit1') teleport('vlachy');
   if (e.code === 'Digit2') teleport('krompachy');
   if (e.code === 'Digit3') teleport('kolinovce');
   if (e.code === 'KeyC') nextColor();
@@ -1191,7 +1191,7 @@ function findStreet() {
   if (best) streetName = best;          // pri krátkom výjazde mimo cesty ostane posledná ulica
   else if (!onRoad) streetName = '';
 }
-function checkRoad() {
+function checkRoadByPicture() {
   if (!roadLayers.length) { onRoad = true; return; }
   const p = map.project([car.lng, car.lat]);
   onRoad = map.queryRenderedFeatures([[p.x - 8, p.y - 8], [p.x + 8, p.y + 8]], { layers: roadLayers }).length > 0;
@@ -1216,16 +1216,17 @@ function update(dt) {
     const b = 22 * dt;
     car.speed = Math.abs(car.speed) <= b ? 0 : car.speed - Math.sign(car.speed) * b;
   }
-  if (car.speed > maxFwd) car.speed = Math.max(maxFwd, car.speed - 10 * dt);
+  if (car.speed > maxFwd) car.speed = Math.max(maxFwd, car.speed - (onRoad ? 10 : 4) * dt);
   car.speed = Math.max(maxRev, car.speed);
   car.braking = keys.brake || (keys.down && car.speed > 0.2);
 
   // zatáčanie
   const target = (keys.right ? 1 : 0) - (keys.left ? 1 : 0);
-  car.steer += (target - car.steer) * (1 - Math.exp(-dt * 8));
-  const maxSteer = 0.6 / (1 + Math.abs(car.speed) / 14);
+  car.steer += (target - car.steer) * (1 - Math.exp(-dt * (target ? 5 : 10)));
+  const maxSteer = 0.55 / (1 + Math.abs(car.speed) / 9);
   const yawRate = car.speed / 2.7 * Math.tan(car.steer * maxSteer) * (keys.brake ? 1.35 : 1);
   car.heading = (car.heading + yawRate * dt / D2R + 360) % 360;
+  laneAssist(dt);
 
   // pohyb + kolízia s budovami
   const step = car.speed * dt;
@@ -1245,6 +1246,10 @@ function update(dt) {
   carModel.rotation.y = -car.heading * D2R;
   carModel.rotation.x = carPitch();
   if (Math.abs(car.speed) > 0.5) car.speed -= Math.sin(carModel.rotation.x) * 5 * dt;   // do kopca spomaľuje
+  for (const r of CAR_MODELS[playerIdx]?.rig || []) {
+    r.spin.rotation.x = -car.wheelSpin;
+    if (r.front) r.steer.rotation.y = -car.steer * maxSteer;
+  }
   for (const w of wheels) {
     w.spin.rotation.x = -car.wheelSpin;
     if (w.front) w.pivot.rotation.y = -car.steer * maxSteer;
@@ -1568,10 +1573,11 @@ function buildBridges() {
 // yaw: otočenie, aby predok mieril na -Z ako auto v hre
 const CAR_MODELS = [
   { file: 'modely/pretekarske.glb', name: 'pretekárske', yaw: Math.PI / 2, len: 4.3, parked: false },
-  { file: 'modely/bmw-e30.glb', name: 'BMW E30', yaw: 0, len: 4.5, parked: false, shiny: true },
+  { file: 'modely/bmw-e30.glb', name: 'BMW E30', yaw: 0, len: 4.5, parked: false, shiny: true, wheels: true },
+  { file: 'modely/porsche-911.glb', name: 'Porsche 911', yaw: 0, len: 4.4, parked: false, shiny: true, wheels: true },
   { file: 'modely/hyper-gt.glb', name: 'Hyper GT', yaw: Math.PI, len: 4.5, parked: true },
-  { file: 'modely/mister-beef.glb', name: 'Mister Beef', yaw: Math.PI, len: 4.5, parked: true },
-  { file: 'modely/fast-charger.glb', name: 'Fast Charger', yaw: Math.PI, len: 4.5, parked: true },
+  { file: 'modely/mister-beef.glb', name: 'Mister Beef', yaw: Math.PI, len: 4.5, parked: true, wheels: true },
+  { file: 'modely/fast-charger.glb', name: 'Fast Charger', yaw: Math.PI, len: 4.5, parked: true, wheels: true },
 ];
 const boxCar = carModel.children.filter(o => !(o.isMesh && o.material.transparent));   // pôvodné auto bez tieňa
 let playerIdx = 0;
@@ -1592,6 +1598,22 @@ function carEnv() {
   t.mapping = THREE.EquirectangularReflectionMapping; t.colorSpace = THREE.SRGBColorSpace;
   return (carEnv.tex = t);
 }
+// kolesá modelu: každé dostane os na natáčanie a os na točenie v strede kolesa
+function rigWheels(root) {
+  const found = [];
+  const walk = o => { if (/wheel/i.test(o.name) && !/steer/i.test(o.name)) found.push(o); else [...o.children].forEach(walk); };
+  walk(root);
+  root.updateMatrixWorld(true);
+  found.forEach((w, i) => {
+    const c = new THREE.Box3().setFromObject(w).getCenter(new THREE.Vector3());
+    const steer = new THREE.Group(), spin = new THREE.Group();
+    steer.name = 'steer' + i; spin.name = 'spin' + i;
+    steer.position.copy(c); steer.userData.front = c.z < 0;
+    steer.add(spin); root.add(steer); steer.updateMatrixWorld(true);
+    spin.attach(w);
+  });
+  return found.length;
+}
 for (const m of CAR_MODELS) {
   gltfLoader.load(m.file, g => {
     const root = new THREE.Group(), turn = new THREE.Group();
@@ -1599,9 +1621,12 @@ for (const m of CAR_MODELS) {
     const box = new THREE.Box3().setFromObject(root), size = box.getSize(new THREE.Vector3()), c = box.getCenter(new THREE.Vector3());
     const k = m.len / size.z;
     turn.scale.setScalar(k); turn.position.set(-c.x * k, -box.min.y * k, -c.z * k); root.updateMatrixWorld(true);
+    if (m.wheels) rigWheels(root);
     m.parts = [];
     root.traverse(o => { if (o.isMesh) { o.castShadow = true; if (m.shiny) { o.material.envMap = carEnv(); o.material.envMapIntensity = o.material.name === 'lak' ? 0.18 : 0.55; } m.parts.push({ geo: o.geometry, mat: o.material, matrix: o.matrixWorld.clone() }); } });
-    m.root = root.clone(); carModel.add(m.root); showPlayer(); builtAt = '';
+    m.root = root.clone();
+    m.rig = [];
+    m.root.children.forEach(o => { if (o.name.startsWith('steer')) m.rig.push({ steer: o, spin: o.children[0], front: o.userData.front }); }); carModel.add(m.root); showPlayer(); builtAt = '';
   }, undefined, () => console.warn('Model auta sa nenačítal:', m.file));
 }
 {
@@ -1733,6 +1758,77 @@ function addTerrain() {
     clearBuildings(); builtAt = '';
   };
   document.getElementById('btnColor').after(b);
+}
+
+/* ---------- Asistent jazdy: bez zatáčania sa auto drží stredu cesty ---------- */
+let assistPower = 0.38, assistSegs = [], assistAt = 0, assistEase = 0, offFor = 0;
+const HALF_W = { motorway: 6, trunk: 4.75, primary: 4.25, secondary: 3.75, tertiary: 3.5, minor: 2.75, service: 1.75, track: 1.5 };
+function assistRoads() {
+  if (!streetSrc || performance.now() - assistAt < 400) return;
+  assistAt = performance.now();
+  let feats; try { feats = map.querySourceFeatures(streetSrc, { sourceLayer: 'transportation' }); } catch (e) { return; }
+  const [cx, cy] = toLocal(car.lng, car.lat), segs = [];
+  for (const f of feats) {
+    const hw = HALF_W[f.properties.class]; if (!hw || f.properties.brunnel === 'tunnel') continue;
+    const g = f.geometry, lines = g.type === 'LineString' ? [g.coordinates] : g.type === 'MultiLineString' ? g.coordinates : [];
+    for (const L of lines) for (let i = 0; i < L.length - 1; i++) {
+      const [ax, ay] = toLocal(L[i][0], L[i][1]), [bx, by] = toLocal(L[i + 1][0], L[i + 1][1]);
+      const dx = bx - ax, dy = by - ay, len = Math.hypot(dx, dy);
+      if (len < 0.3 || Math.min(Math.hypot(ax - cx, ay - cy), Math.hypot(bx - cx, by - cy)) > 150 + len) continue;
+      segs.push({ ax, ay, dx, dy, len, hw, dir: Math.atan2(dx, dy) / D2R, lane: !/service|track/.test(f.properties.class) });
+    }
+  }
+  if (segs.length) assistSegs = segs;
+}
+// najbližší bod cesty, ktorá vedie približne rovnakým smerom ako auto
+function nearRoadPoint(x, y, heading, maxDist, maxAngle) {
+  let best = null, score = Infinity;
+  for (const s of assistSegs) {
+    if (!s.lane) continue;
+    let angle = wrap180(s.dir - heading);
+    if (Math.abs(angle) > 90) angle = wrap180(angle + 180);
+    if (Math.abs(angle) > maxAngle) continue;
+    const t = Math.max(0, Math.min(1, ((x - s.ax) * s.dx + (y - s.ay) * s.dy) / (s.len * s.len)));
+    const px = s.ax + s.dx * t, py = s.ay + s.dy * t, d = Math.hypot(x - px, y - py);
+    if (d > maxDist + s.hw) continue;
+    const sc = d + Math.abs(angle) * 0.08;      // pri križovatke má prednosť cesta rovno
+    if (sc < score) { score = sc; best = { px, py, d, hw: s.hw }; }
+  }
+  return best;
+}
+function laneAssist(dt) {
+  // asistent je len pomôcka: pri zatáčaní nerobí nič a po pustení šípky nabieha postupne
+  assistEase = keys.left || keys.right ? 0 : Math.min(1, assistEase + dt / 0.9);
+  if (!assistPower || car.speed < 1 || keys.brake || !assistEase) return;
+  assistRoads();
+  const [x, y] = toLocal(car.lng, car.lat), here = nearRoadPoint(x, y, car.heading, 1.0, 30);
+  if (!here) return;                               // mimo cesty alebo šikmo k nej: hráč tam chce byť
+  const look = 6 + car.speed * 0.6, h = car.heading * D2R;
+  const ahead = nearRoadPoint(x + Math.sin(h) * look, y + Math.cos(h) * look, car.heading, look * 0.6, 60);
+  if (!ahead) return;
+  const want = Math.atan2(ahead.px - x, ahead.py - y) / D2R, k = assistPower * assistEase;
+  const turn = wrap180(want - car.heading) * (1 - Math.exp(-dt * 3.4 * k));
+  car.heading = (car.heading + Math.max(-70 * k * dt, Math.min(70 * k * dt, turn)) + 360) % 360;
+}
+// „na ceste“ podľa polohy cesty, nie podľa obrázka na obrazovke (ten klame po otočení či priblížení kamery)
+function checkRoad() {
+  assistRoads();
+  if (!assistSegs.length) { onRoad = true; return; }
+  const [x, y] = toLocal(car.lng, car.lat);
+  let on = false;
+  for (const s of assistSegs) {
+    const t = Math.max(0, Math.min(1, ((x - s.ax) * s.dx + (y - s.ay) * s.dy) / (s.len * s.len)));
+    if (Math.hypot(x - s.ax - s.dx * t, y - s.ay - s.dy * t) < s.hw + 1.6) { on = true; break; }
+  }
+  offFor = on ? 0 : offFor + 1;
+  onRoad = on || offFor < 4;      // krátke vybočenie ešte nespomaľuje
+}
+{
+  const b = document.createElement('button'), levels = [[0.38, 'jemný'], [1, 'silný'], [0, 'vyp.']];
+  let i = 0;
+  b.textContent = 'Asistent jazdy: jemný';
+  b.onclick = () => { i = (i + 1) % 3; assistPower = levels[i][0]; b.textContent = 'Asistent jazdy: ' + levels[i][1]; b.blur(); };
+  document.getElementById('btnColor').before(b);
 }
 
 /* ---------- Vlastné nastavenie kamery: koliesko / dva prsty = priblíženie, ťahanie = otočenie a náklon ---------- */
@@ -1872,7 +1968,7 @@ function startGame() {
   const bgLayer = layers.find(l => l.type === 'background');
   if (bgLayer) map.setPaintProperty(bgLayer.id, 'background-color', '#808f66');
 
-  teleport('vlachy');
+  teleport(CITIES[location.hash.slice(1)] ? location.hash.slice(1) : 'vlachy');
   camZoom = CAM_MODES[0].zoom;
 
   let last = performance.now(), frame = 0;
