@@ -305,3 +305,15 @@ body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 img,svg{-webkit-user-drag:none}
 @media print{body{display:none}}
+
+/* Obrázky ukážok */
+.card-shot{display:block;width:calc(100% + 3.2rem);max-width:none;aspect-ratio:16/10;object-fit:cover;object-position:top;margin:-1.6rem -1.6rem 1.3rem;pointer-events:none}
+.card.has-shot>.card-icon,.card.has-shot>.watermark{display:none}
+.card.has-shot>.status-dot{outline:3px solid rgba(0,0,0,.45)}
+.detail.has-shot>.card-shot{grid-column:1/-1;width:100%;max-height:360px;margin:0;border-radius:1rem}
+.detail.has-shot>.card-icon{display:none}
+.detail.has-shot>div{grid-column:1/-1}
+.art.art-shot{height:100%;min-height:0;object-fit:contain;padding:1.2rem;border-radius:2rem}
+.art.art-icon{display:grid;place-items:center;min-height:0;height:100%;color:#fff}
+.art.art-icon svg{width:min(46%,190px);height:auto;filter:drop-shadow(0 0 40px var(--c))}
+.art.art-icon .card-symbol{font-size:clamp(5rem,14vw,9rem);filter:drop-shadow(0 0 40px var(--c))}

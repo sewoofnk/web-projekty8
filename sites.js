@@ -72,6 +72,17 @@
     };
   }
 
+  // Obrázok ukážky z adminu nahradí ikonu na karte
+  function addShot(item, url) {
+    if (!/^\/img\//.test(url || '')) return;
+    var img = el('img', 'card-shot');
+    img.src = url;
+    img.alt = '';
+    img.loading = 'lazy';
+    item.classList.add('has-shot');
+    item.prepend(img);
+  }
+
   function iconBox() {
     var box = el('div', 'card-icon');
     box.innerHTML = ICON;
@@ -113,6 +124,7 @@
       if (a) a.href = changes.url;
     }
     setLook(item, changes);
+    addShot(item, changes.image);
   }
 
   // Zoradí karty podľa poradia z adminu. Čo v ňom nie je, ostane na konci v pôvodnom poradí.
@@ -135,6 +147,50 @@
     if (changes.url) panel.querySelector('a').href = changes.url;
     if (changes.name) panel.querySelector('b').textContent = changes.name;
     if (changes.color) panel.style.setProperty('--c', changes.color);
+  }
+
+  // Veľké panely podľa výberu z adminu: existujúce si nechajú kresbu, ostatné sa vytvoria z karty
+  function pick(data) {
+    var track = document.querySelector('.show-track');
+    if (!track) return;
+    var cards = {};
+    document.querySelectorAll('.cards-grid .card').forEach(function (card) { cards[card.dataset.key] = card; });
+    var panels = {};
+    track.querySelectorAll('.show').forEach(function (panel) { panels[panel.dataset.key] = panel; });
+    var keys = data.featured || Object.keys(panels);
+
+    Object.keys(panels).forEach(function (key) {
+      if (keys.indexOf(key) === -1) panels[key].remove();
+    });
+    keys.forEach(function (key) {
+      var card = cards[key];
+      // skrytý alebo neaktívny projekt vo výbere nie je
+      var source = card && card.querySelector('a.card-link[href]');
+      if (!source) return;
+      var shot = card.querySelector('.card-shot');
+      var panel = panels[key];
+      if (!panel) {
+        panel = el('article', 'show');
+        panel.dataset.key = key;
+        panel.style.setProperty('--c', card.style.getPropertyValue('--icon-color') || '#7c3aed');
+        var art = el('div', 'art art-icon');
+        var icon = card.querySelector('.card-icon').firstElementChild;
+        if (icon) art.append(icon.cloneNode(true));
+        var text = el('div', 'show-text');
+        var tag = el('span', 'tag', card.querySelector('.tag').textContent + ' · ');
+        tag.append(el('b', '', card.querySelector('h3').textContent));
+        text.append(tag, el('h3', '', card.querySelector('h3').textContent),
+          el('p', '', card.querySelector('.card-desc').textContent), link(el('a', 'btn primary', 'Otvoriť ↗'), source.href));
+        panel.append(art, text);
+        track.append(panel);
+      }
+      if (shot) {
+        var img = el('img', 'art art-shot');
+        img.src = shot.getAttribute('src');
+        img.alt = '';
+        panel.querySelector('.art').replaceWith(img);
+      }
+    });
   }
 
   function apply(data) {
@@ -160,11 +216,13 @@
         made.item.dataset.key = site.id;
         made.item.style.setProperty('--icon-color', '#7c3aed');
         setLook(made.item, site);
+        addShot(made.item, site.image);
         pair[0].append(made.outer);
         setStatus(made.item, site.status);
       });
     });
 
+    pick(data);
     sort(grid, data.order);
     sort(list, data.order);
     sort(document.querySelector('.show-track'), data.order);
@@ -173,6 +231,24 @@
 
     if (window.portalRefresh) window.portalRefresh();
   }
+
+  /* Anonymné počítadlo: jedna návšteva za reláciu a otvorenia projektov */
+  function hit(name) {
+    if (navigator.sendBeacon) navigator.sendBeacon('/api/hit', new Blob([JSON.stringify({ name: name })], { type: 'application/json' }));
+  }
+  try {
+    if (!sessionStorage.getItem('counted')) {
+      sessionStorage.setItem('counted', '1');
+      hit('');
+    }
+  } catch (e) {}
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest('a.card-link[href], .show a[href]');
+    if (!a) return;
+    var box = a.closest('.card, .detail, .show');
+    var title = box && box.querySelector(box.classList.contains('show') ? 'b' : 'h3');
+    if (title) hit(title.textContent.trim());
+  });
 
   fetch('/api/sites')
     .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })

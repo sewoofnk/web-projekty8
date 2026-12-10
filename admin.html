@@ -38,6 +38,9 @@
     .switch input:checked::after { transform: translateX(1.1rem); }
     summary { cursor: pointer; color: var(--clr-muted); }
     [hidden] { display: none !important; }
+    #thumb { max-width: 100%; width: 320px; border-radius: 0.5rem; border: 1px solid var(--clr-border-hover); }
+    .site-row button[aria-pressed="true"] { background: #7c3aed; color: #fff; }
+    .stat-row { display: flex; justify-content: space-between; gap: 1rem; padding: 0.35rem 0; border-bottom: 1px solid var(--clr-border); }
   </style>
 </head>
 <body>
@@ -84,6 +87,11 @@
             <iframe id="preview" title="Náhľad stránky" sandbox="allow-scripts" hidden></iframe>
           </div>
         </details>
+        <label for="shot">Ukážka – obrázok projektu (zobrazí sa na karte namiesto ikony)</label>
+        <input type="file" id="shot" accept="image/*">
+        <input type="hidden" id="image">
+        <img id="thumb" alt="Ukážka projektu" hidden>
+        <button type="button" class="download-btn contact-submit" id="shot-remove" hidden>Odstrániť obrázok</button>
         <label for="desc">Popis</label>
         <textarea id="desc" rows="3" maxlength="300"></textarea>
         <label for="icon">Symbol (emoji, prázdne = pôvodná ikona)</label>
@@ -111,8 +119,20 @@
       </form>
 
       <h2>Stránky na portáli</h2>
-      <p class="form-status">Vypnutím „Na webe“ stránka z portálu zmizne a dá sa kedykoľvek zapnúť späť. „Vymazať“ ju zmaže natrvalo. Šípkami zmeníte poradie na webe (⤒ presunie na začiatok).</p>
+      <p class="form-status">Vypnutím „Na webe“ stránka z portálu zmizne a dá sa kedykoľvek zapnúť späť. „Vymazať“ ju presunie do koša. „★ Výber“ ju zaradí medzi veľké panely na hlavnej stránke. Šípkami zmeníte poradie na webe (⤒ presunie na začiatok).</p>
       <div id="list"></div>
+
+      <h2>Kôš</h2>
+      <p class="form-status">Vymazané stránky tu ostávajú 30 dní.</p>
+      <div id="trash"></div>
+
+      <h2>Záloha</h2>
+      <div class="contact-form">
+        <button type="button" class="download-btn contact-submit" id="backup">Stiahnuť zálohu</button>
+      </div>
+
+      <h2>Návštevnosť za 30 dní</h2>
+      <div id="stats"></div>
 
       <h2>Prihlásenie</h2>
       <div class="contact-form">
@@ -155,7 +175,9 @@
       say(e instanceof SyntaxError || e instanceof TypeError ? 'API nie je dostupné.' : e.message, 'error');
     }
 
-    var FIELDS = ['name', 'url', 'desc', 'icon', 'color'];
+    var FIELDS = ['name', 'url', 'desc', 'icon', 'color', 'image'];
+    // Projekty vo veľkých paneloch, kým výber nezmeníte
+    var FEATURED = ['FlightRadar', '8šport', 'Cloudy', 'Hex‑Pulse', 'FinStats'];
     var editing = null; // upravovaná položka zoznamu
     var filename = '';
     var loadedHtml = ''; // pôvodný kód upravovanej stránky
@@ -194,11 +216,11 @@
       };
       return builtIn.map(function (original) {
         var changes = data.edits[original.name] || {};
-        var values = Object.assign({ icon: '', color: '' }, original, changes);
+        var values = Object.assign({ icon: '', color: '', image: '' }, original, changes);
         values.status = changes.status || original.status;
         return { original: original, values: values, hidden: data.hidden.indexOf(original.name) !== -1 };
       }).concat(data.added.map(function (site) {
-        return { id: site.id, hidden: !!site.off, values: Object.assign({ icon: '', color: '', status: 'active' }, site, { status: site.status || 'active' }) };
+        return { id: site.id, hidden: !!site.off, values: Object.assign({ icon: '', color: '', image: '', status: 'active' }, site, { status: site.status || 'active' }) };
       })).sort(function (a, b) { return place(a) - place(b); });
     }
 
@@ -253,6 +275,8 @@
       editing = item;
       FIELDS.forEach(function (k) { $(k).value = item.values[k] || ''; });
       $('state').value = item.values.status;
+      $('shot').value = '';
+      showThumb();
       loadHtml(item);
       $('form-title').textContent = 'Upraviť: ' + item.values.name;
       $('save').textContent = 'Uložiť zmeny';
@@ -271,10 +295,8 @@
       var isFile = /^\/p\//.test(item.values.url);
       $('html-box').open = isFile;
       if (!isFile) return;
-      fetch(item.values.url + '?download', { headers: key ? { 'X-Admin-Key': key } : {} }).then(function (r) {
-        if (!r.ok) throw new Error('Kód stránky sa nepodarilo načítať.');
-        var match = /UTF-8''([^;]+)/.exec(r.headers.get('Content-Disposition') || '');
-        if (match) filename = decodeURIComponent(match[1]);
+      getFile(item.values.url).then(function (r) {
+        filename = decodeURIComponent(r.headers.get('X-File-Name') || '');
         var size = Number(r.headers.get('X-File-Size'));
         if (size > MAX_TEXT) {
           r.body.cancel();
@@ -293,6 +315,8 @@
     function stopEditing() {
       editing = null;
       $('add').reset();
+      $('image').value = '';
+      showThumb();
       filename = loadedHtml = '';
       bigFile = null;
       bigNote('');
@@ -337,10 +361,19 @@
       shown.append(box, 'Na webe');
 
       div.append(dot, label, shown, state, button('Upraviť', function () { startEditing(item); }));
+      var picked = featured().indexOf(keyOf(item)) !== -1;
+      var star = button('★ Výber', function () {
+        var list = featured().filter(function (k) { return k !== keyOf(item); });
+        if (!picked) list.push(keyOf(item));
+        change({ action: 'featured', featured: list }, picked ? 'Odobraté z výberu.' : 'Pridané do výberu.');
+      });
+      star.setAttribute('aria-pressed', String(picked));
+      star.setAttribute('aria-label', 'Vo veľkom výbere: ' + v.name);
+      div.append(star);
       // Pôvodné stránky sú zapísané v kóde, dajú sa len vypnúť.
       if (!item.original) {
         div.append(button('Vymazať', function () {
-          if (confirm('Natrvalo vymazať „' + v.name + '“?')) change({ action: 'remove', id: item.id }, 'Vymazané.');
+          if (confirm('Presunúť „' + v.name + '“ do koša?')) change({ action: 'remove', id: item.id }, 'Presunuté do koša.');
         }));
       }
       var moves = document.createElement('span');
@@ -365,6 +398,131 @@
       current = data;
       $('list').textContent = '';
       items(data).forEach(row);
+      renderTrash(data.trash || []);
+    }
+
+    // Vybrané projekty; názvy a ID, ktoré už neexistujú, sa vynechajú
+    function featured() {
+      var keys = items(current).map(keyOf);
+      return (current.featured || FEATURED).filter(function (k) { return keys.indexOf(k) !== -1; });
+    }
+
+    function renderTrash(trash) {
+      var box = $('trash');
+      box.textContent = trash.length ? '' : 'Kôš je prázdny.';
+      trash.forEach(function (site) {
+        var div = document.createElement('div');
+        div.className = 'site-row';
+        var label = document.createElement('span');
+        label.className = 'label';
+        var days = Math.max(1, Math.ceil(30 - (Date.now() - site.deletedAt) / 86400000));
+        label.textContent = site.name + ' (ešte ' + days + ' dní)';
+        div.append(label,
+          button('Obnoviť', function () { change({ action: 'restore', id: site.id }, 'Obnovené.'); }),
+          button('Zmazať navždy', function () {
+            if (confirm('Naozaj navždy zmazať „' + site.name + '“? Toto sa nedá vrátiť.')) change({ action: 'purge', id: site.id }, 'Zmazané.');
+          }));
+        box.append(div);
+      });
+    }
+
+    function keyHeaders() { return key ? { 'X-Admin-Key': key } : {}; }
+
+    function getFile(url) {
+      return fetch('/api/file?id=' + url.split('/').pop(), { headers: keyHeaders() }).then(function (r) {
+        if (!r.ok) throw new Error('Kód stránky sa nepodarilo načítať.');
+        return r;
+      });
+    }
+
+    function showThumb() {
+      var url = $('image').value;
+      $('thumb').hidden = $('shot-remove').hidden = !url;
+      if (url) $('thumb').src = url;
+      else $('thumb').removeAttribute('src');
+    }
+
+    // Fotku z mobilu zmenší na šírku 960 px, aby sa stránka načítala rýchlo
+    function shrink(file) {
+      return createImageBitmap(file).then(function (bitmap) {
+        var scale = Math.min(1, 960 / bitmap.width);
+        var canvas = document.createElement('canvas');
+        canvas.width = Math.round(bitmap.width * scale);
+        // vysoké snímky z mobilu sa orežú zhora na rozumný pomer
+        canvas.height = Math.min(Math.round(bitmap.height * scale), Math.round(canvas.width * 0.75));
+        var g = canvas.getContext('2d');
+        g.fillStyle = '#fff';
+        g.fillRect(0, 0, canvas.width, canvas.height);
+        g.drawImage(bitmap, 0, 0, canvas.width, bitmap.height * scale);
+        return new Promise(function (done) { canvas.toBlob(done, 'image/jpeg', 0.82); });
+      });
+    }
+
+    function loadStats() {
+      return send({ action: 'stats' }).then(function (stats) {
+        var visits = 0, opens = {};
+        Object.keys(stats.days).forEach(function (date) {
+          var day = stats.days[date];
+          visits += day.visits;
+          Object.keys(day.opens).forEach(function (name) { opens[name] = (opens[name] || 0) + day.opens[name]; });
+        });
+        var box = $('stats');
+        box.textContent = '';
+        var line = function (name, count) {
+          var div = document.createElement('div');
+          div.className = 'stat-row';
+          var left = document.createElement('span'), right = document.createElement('strong');
+          left.textContent = name;
+          right.textContent = count;
+          div.append(left, right);
+          box.append(div);
+        };
+        line('Návštevy stránky', visits);
+        Object.keys(opens).sort(function (a, b) { return opens[b] - opens[a]; })
+          .forEach(function (name) { line('Otvorenia: ' + name, opens[name]); });
+      }).catch(function () { $('stats').textContent = 'Nedá sa načítať.'; });
+    }
+
+    function dataUrl(blob) {
+      return new Promise(function (done) {
+        var reader = new FileReader();
+        reader.onload = function () { done(reader.result); };
+        reader.readAsDataURL(blob);
+      });
+    }
+
+    // Záloha: zoznam stránok, kôš, nahrané HTML súbory a obrázky v jednom súbore JSON
+    async function backup() {
+      say('Pripravujem zálohu…');
+      var data = await send({ action: 'check' });
+      var all = data.added.concat(Object.values(data.edits), data.trash || []);
+      var unique = function (list) { return list.filter(function (x, i) { return x && list.indexOf(x) === i; }); };
+      var parts = ['{"created":' + JSON.stringify(new Date().toISOString()) + ',"data":' + JSON.stringify(data) + ',"files":{'];
+      var files = unique(all.map(function (s) { return /^\/p\//.test(s.url || '') ? s.url : ''; }));
+      var missing = 0, comma = '';
+      for (var url of files) {
+        try {
+          var r = await getFile(url);
+          var entry = { filename: decodeURIComponent(r.headers.get('X-File-Name') || ''), html: await r.text() };
+          parts.push(comma + JSON.stringify(url) + ':' + JSON.stringify(entry));
+          comma = ',';
+        } catch (e) { missing++; }
+      }
+      parts.push('},"images":{');
+      comma = '';
+      for (var image of unique(all.map(function (s) { return s.image; }))) {
+        var res = await fetch(image);
+        if (!res.ok) { missing++; continue; }
+        parts.push(comma + JSON.stringify(image) + ':' + JSON.stringify(await dataUrl(await res.blob())));
+        comma = ',';
+      }
+      parts.push('}}');
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob(parts, { type: 'application/json' }));
+      a.download = 'zaloha-portalu-' + new Date().toISOString().slice(0, 10) + '.json';
+      a.click();
+      setTimeout(function () { URL.revokeObjectURL(a.href); }, 60000);
+      say(missing ? 'Záloha stiahnutá, ' + missing + ' súborov sa nepodarilo pribaliť.' : 'Záloha stiahnutá.', missing ? 'error' : 'ok');
     }
 
     // Pôvodné stránky sa čítajú priamo z hlavnej stránky.
@@ -436,6 +594,7 @@
         $('panel').hidden = false;
         say('');
         render(res[0]);
+        loadStats();
       });
     }
 
@@ -482,6 +641,31 @@
         .then(function () { $('save').disabled = false; });
     });
     $('cancel').addEventListener('click', stopEditing);
+    $('backup').addEventListener('click', function () { backup().catch(fail); });
+    $('shot-remove').addEventListener('click', function () {
+      $('image').value = '';
+      $('shot').value = '';
+      showThumb();
+      say('Obrázok sa odstráni po uložení.');
+    });
+    $('shot').addEventListener('change', function () {
+      var file = this.files[0];
+      if (!file) return;
+      $('save').disabled = true;
+      say('Nahrávam obrázok…');
+      shrink(file).then(function (blob) {
+        var headers = Object.assign({ 'Content-Type': 'image/jpeg' }, keyHeaders());
+        return fetch('/api/image', { method: 'POST', headers: headers, body: blob });
+      }).then(function (r) {
+        return r.json().then(function (data) {
+          if (!r.ok) throw new Error(data.error);
+          $('image').value = data.url;
+          showThumb();
+          say('Obrázok nahraný, ešte uložte stránku.', 'ok');
+        });
+      }).catch(function () { say('Obrázok sa nepodarilo nahrať.', 'error'); })
+        .then(function () { $('save').disabled = false; });
+    });
     $('file').addEventListener('change', function () {
       var file = this.files[0];
       if (!file) return;

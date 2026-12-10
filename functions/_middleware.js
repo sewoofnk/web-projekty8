@@ -11,7 +11,7 @@ const BOTS = new RegExp([
   'axios', 'node-fetch', '^node$', 'undici', 'headlesschrome', 'phantomjs', 'puppeteer', 'playwright', 'selenium',
 ].join('|'), 'i');
 
-const PRIVATE = /^\/(admin(\.html)?|api\/(auth|upload|signups))\/?$/i;
+const PRIVATE = /^\/(admin(\.html)?|api\/(auth|upload|signups|file|image))\/?$/i;
 
 export async function onRequest({ request, next }) {
   const agent = request.headers.get('User-Agent') || '';

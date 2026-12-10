@@ -7,6 +7,7 @@ async function isOff(env, id) {
   const data = await env.SIGNUPS.get('_sites', 'json');
   const url = '/p/' + id;
   return !!data && ((data.added || []).some((s) => s.url === url && s.off) ||
+    (data.trash || []).some((s) => s.url === url) ||
     Object.entries(data.edits || {}).some(([name, s]) => s.url === url && (data.hidden || []).includes(name)));
 }
 

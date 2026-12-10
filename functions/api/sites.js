@@ -5,15 +5,17 @@ import { isAdmin } from '../_lib/auth.js';
 
 const KEY = '_sites';
 const FILE_URL = /^\/p\/([\w-]+)$/;
+const IMAGE_URL = /^\/img\/([\w-]+)$/;
 const STATUSES = ['active', 'soon', 'inactive'];
+const TRASH_MS = 30 * 24 * 3600 * 1000; // vymazané stránky ostávajú v koši 30 dní
 const headers = { 'Cache-Control': 'no-store' };
 const reply = (data, status = 200) => Response.json(data, { status, headers });
 const text = (value, max) => String(value || '').trim().slice(0, max);
 
-async function load(env) {
-  const data = await env.SIGNUPS.get(KEY, 'json');
-  return { added: data?.added || [], hidden: data?.hidden || [], edits: data?.edits || {}, order: data?.order || [] };
-}
+const parse = (data) => ({ added: data?.added || [], hidden: data?.hidden || [], edits: data?.edits || {}, order: data?.order || [],
+    // featured: null = predvolený výber veľkých panelov
+    featured: data?.featured || null, trash: (data?.trash || []).filter((s) => Date.now() - s.deletedAt < TRASH_MS) });
+const load = async (env) => parse(await env.SIGNUPS.get(KEY, 'json'));
 
 // Overí polia z formulára. Prázdne pole znamená "nezadané".
 function fields(body) {
@@ -24,6 +26,7 @@ function fields(body) {
     icon: text(body.icon, 16),
     color: /^#[0-9a-f]{6}$/i.test(body.color) ? body.color : '',
     status: STATUSES.includes(body.status) ? body.status : '',
+    image: IMAGE_URL.test(body.image) ? body.image : '',
   };
   if (out.url && !FILE_URL.test(out.url)) {
     let url = null;
@@ -34,22 +37,26 @@ function fields(body) {
   return out;
 }
 
-// Zmaže súbory, na ktoré už žiadna stránka neodkazuje.
+// Zmaže súbory a obrázky, na ktoré už nič neodkazuje (ani kôš).
 async function cleanup(env, before, data) {
   const used = new Set(urls(data));
   for (const url of before) {
-    const match = FILE_URL.exec(url);
-    if (match && !used.has(url)) await env.SIGNUPS.delete('_file:' + match[1]);
+    if (used.has(url)) continue;
+    const file = FILE_URL.exec(url);
+    const image = IMAGE_URL.exec(url);
+    if (file) await env.SIGNUPS.delete('_file:' + file[1]);
+    if (image) await env.SIGNUPS.delete('_img:' + image[1]);
   }
 }
 
-const urls = (data) => [...data.added, ...Object.values(data.edits)].map((s) => s.url).filter(Boolean);
+const urls = (data) => [...data.added, ...Object.values(data.edits), ...(data.trash || [])]
+  .flatMap((s) => [s.url, s.image]).filter(Boolean);
 
 const badLink = () => reply({ error: 'Zadajte názov a platný odkaz (https://…)' }, 400);
 
 // Verejnosť nedostane stránky, ktoré majú vypnuté „Na webe“.
 export async function onRequestGet({ env }) {
-  const data = await load(env);
+  const { trash, ...data } = await load(env);
   return reply({ ...data, added: data.added.filter((s) => !s.off) });
 }
 
@@ -59,11 +66,14 @@ export async function onRequestPost({ request, env }) {
   }
   const body = (await request.json().catch(() => null)) || {};
   const action = body.action;
-  const data = await load(env);
+  const stored = await env.SIGNUPS.get(KEY, 'json');
+  const data = parse(stored);
 
   if (action === 'check') return reply(data);
+  if (action === 'stats') return reply((await env.SIGNUPS.get('_stats', 'json')) || { days: {} });
 
-  const before = urls(data);
+  // Vrátane položiek, ktorým v koši práve vypršal čas – ich súbory sa potom zmažú.
+  const before = urls({ added: [], edits: {}, ...stored });
   if (action === 'add' || action === 'update') {
     const site = fields(body);
     if (!site || !site.name || !site.url) return badLink();
@@ -87,7 +97,22 @@ export async function onRequestPost({ request, env }) {
     if (Object.keys(kept).length) data.edits[target] = kept;
     else delete data.edits[target];
   } else if (action === 'remove') {
-    data.added = data.added.filter((s) => s.id !== body.id);
+    const found = data.added.find((s) => s.id === body.id);
+    if (!found) return reply({ error: 'Stránka sa nenašla' }, 404);
+    data.added = data.added.filter((s) => s !== found);
+    data.trash.push({ ...found, deletedAt: Date.now() });
+  } else if (action === 'restore') {
+    const found = data.trash.find((s) => s.id === body.id);
+    if (!found) return reply({ error: 'V koši sa nenašla' }, 404);
+    if (data.added.some((s) => s.url === found.url)) return reply({ error: 'Tento odkaz už je pridaný' }, 409);
+    data.trash = data.trash.filter((s) => s !== found);
+    const { deletedAt, ...site } = found;
+    data.added.push(site);
+  } else if (action === 'purge') {
+    data.trash = data.trash.filter((s) => s.id !== body.id);
+  } else if (action === 'featured') {
+    if (!Array.isArray(body.featured) || body.featured.length > 12) return reply({ error: 'Vo výbere môže byť najviac 12 projektov' }, 400);
+    data.featured = [...new Set(body.featured.map((key) => text(key, 60)).filter(Boolean))];
   } else if (action === 'order') {
     // Poradie kariet: názvy pôvodných stránok a ID pridaných.
     if (!Array.isArray(body.order) || body.order.length > 300) return reply({ error: 'Neplatné poradie' }, 400);
