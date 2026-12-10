@@ -62,6 +62,9 @@ h1{font-size:clamp(2.7rem,11vw,7.5rem);font-weight:900;letter-spacing:-.055em;li
   background:linear-gradient(180deg,var(--text) 40%,color-mix(in srgb,var(--accent) 65%,var(--text)));-webkit-background-clip:text;background-clip:text;color:transparent}
 .hero p.sub{font-size:clamp(1rem,2.5vw,1.2rem);max-width:520px;margin-top:.8rem;opacity:.9}
 .actions{display:flex;flex-wrap:wrap;gap:.75rem;justify-content:center;margin-top:1.6rem}
+/* Úvod hlavnej stránky: len veľký názov */
+.intro .hero-content{padding-top:max(110px,21svh)}
+.intro .hero h1{font-size:clamp(3.4rem,min(17.5vw,34svh),15rem)}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;padding:.75rem 1.5rem;border-radius:.85rem;font-weight:700;font-size:.92rem;text-decoration:none;border:1px solid var(--border);background:var(--surface);color:var(--text);cursor:pointer;transition:transform .2s,filter .2s;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);touch-action:manipulation}
 .btn:hover{transform:translateY(-2px)}
 .btn.primary{background:linear-gradient(135deg,#7c3aed,#c026d3);border-color:transparent;color:#fff;box-shadow:0 10px 30px rgba(124,58,237,.45)}
