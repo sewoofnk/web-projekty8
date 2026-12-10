@@ -20,6 +20,32 @@
     'Mesto-3D': ['3D nástroj', 'Vyber miesto na mape, vytvor 3D model mesta a ulož ho ako GLB, OBJ alebo STL.']
   };
 
+  // Screenshoty na kartách hlavnej stránky (priečinok shots). Obrázok nahraný v admine má prednosť.
+  var SHOTS = {
+    'FlightRadar': 'flightradar',
+    '8šport': '8sport',
+    'Betstats': 'betstats',
+    'Hex\u2011Pulse': 'hex-pulse',
+    'Filmy': 'filmy',
+    'FinStats': 'finstats',
+    'Jutube': 'jutube',
+    'Ignition Plane': 'ignition',
+    'Cloudy': 'cloudy',
+    'Tvorba WEBu': 'tvorba-webu',
+    'Orbita': 'orbita',
+    'Hernička': 'hernicka',
+    'Dobrodruzstvo': 'dobrodruzstvo',
+    'SLOVOhra': 'slovohra',
+    'Môj Obchod': 'obchod',
+    'Monument': 'monument',
+    'HEX-PULSE DEMO': 'hex-pulse-demo',
+    'Spiš-Drive': 'spis-drive',
+    'Mesto-3D': 'mesto-3d'
+  };
+  function shotFor(item, name) {
+    return item.classList.contains('card') && SHOTS[name] ? '/shots/' + SHOTS[name] + '.jpg' : '';
+  }
+
   // Texty od správcu sa vkladajú cez textContent, nikdy ako HTML.
   function el(tag, cls, text) {
     var node = document.createElement(tag);
@@ -72,9 +98,9 @@
     };
   }
 
-  // Obrázok ukážky z adminu nahradí ikonu na karte
+  // Obrázok ukážky nahradí ikonu na karte
   function addShot(item, url) {
-    if (!/^\/img\//.test(url || '')) return;
+    if (!/^\/(img|shots)\//.test(url || '')) return;
     var img = el('img', 'card-shot');
     img.src = url;
     img.alt = '';
@@ -124,7 +150,7 @@
       if (a) a.href = changes.url;
     }
     setLook(item, changes);
-    addShot(item, changes.image);
+    addShot(item, changes.image || shotFor(item, item.dataset.key));
   }
 
   // Zoradí karty podľa poradia z adminu. Čo v ňom nie je, ostane na konci v pôvodnom poradí.
@@ -157,7 +183,7 @@
     document.querySelectorAll('.cards-grid .card').forEach(function (card) { cards[card.dataset.key] = card; });
     var panels = {};
     track.querySelectorAll('.show').forEach(function (panel) { panels[panel.dataset.key] = panel; });
-    var keys = data.featured || Object.keys(panels);
+    var keys = data.featured || Object.keys(panels).concat('Betstats');
 
     Object.keys(panels).forEach(function (key) {
       if (keys.indexOf(key) === -1) panels[key].remove();
@@ -216,7 +242,7 @@
         made.item.dataset.key = site.id;
         made.item.style.setProperty('--icon-color', '#7c3aed');
         setLook(made.item, site);
-        addShot(made.item, site.image);
+        addShot(made.item, site.image || shotFor(made.item, site.name));
         pair[0].append(made.outer);
         setStatus(made.item, site.status);
       });
