@@ -308,12 +308,17 @@ img,svg{-webkit-user-drag:none}
 
 /* Obrázky ukážok */
 .card-shot{display:block;width:calc(100% + 3.2rem);max-width:none;aspect-ratio:16/10;object-fit:cover;object-position:top;margin:-1.6rem -1.6rem 1.3rem;pointer-events:none}
-.card.has-shot>.card-icon,.card.has-shot>.watermark{display:none}
-.card.has-shot>.status-dot{outline:3px solid rgba(0,0,0,.45)}
+.card>.card-shot{position:absolute;top:0;left:0;z-index:1;width:100%;margin:0;opacity:0;transform:scale(1.06);transition:opacity .35s,transform .5s}
+.card:hover>.card-shot{opacity:1;transform:none}
+.card.has-shot>.status-dot{z-index:2}
+.card.has-shot:hover>.status-dot{outline:3px solid rgba(0,0,0,.45)}
 .detail.has-shot>.card-shot{grid-column:1/-1;width:100%;max-height:360px;margin:0;border-radius:1rem}
 .detail.has-shot>.card-icon{display:none}
 .detail.has-shot>div{grid-column:1/-1}
-.art.art-shot{height:100%;min-height:0;object-fit:contain;padding:1.2rem;border-radius:2rem}
+.show.has-shot>.art{grid-area:1/1;transition:opacity .35s}
+.art.art-shot{height:100%;min-height:0;object-fit:contain;padding:1.2rem;border-radius:2rem;opacity:0;pointer-events:none}
+.show.has-shot:hover>.art{opacity:0}
+.show.has-shot:hover>.art-shot{opacity:1}
 .art.art-icon{display:grid;place-items:center;min-height:0;height:100%;color:#fff}
 .art.art-icon svg{width:min(46%,190px);height:auto;filter:drop-shadow(0 0 40px var(--c))}
 .art.art-icon .card-symbol{font-size:clamp(5rem,14vw,9rem);filter:drop-shadow(0 0 40px var(--c))}

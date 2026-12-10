@@ -20,7 +20,7 @@
     'Mesto-3D': ['3D nástroj', 'Vyber miesto na mape, vytvor 3D model mesta a ulož ho ako GLB, OBJ alebo STL.']
   };
 
-  // Screenshoty na kartách hlavnej stránky (priečinok shots). Obrázok nahraný v admine má prednosť.
+  // Screenshoty ku kartám hlavnej stránky (priečinok shots). Obrázok nahraný v admine má prednosť.
   var SHOTS = {
     'FlightRadar': 'flightradar',
     '8šport': '8sport',
@@ -98,7 +98,7 @@
     };
   }
 
-  // Obrázok ukážky nahradí ikonu na karte
+  // Obrázok ukážky sa na karte ukáže po prejdení myšou (na mobile po ťuknutí)
   function addShot(item, url) {
     if (!/^\/(img|shots)\//.test(url || '')) return;
     var img = el('img', 'card-shot');
@@ -175,6 +175,9 @@
     if (changes.color) panel.style.setProperty('--c', changes.color);
   }
 
+  // iOS ukáže :hover po ťuknutí, len ak stránka počúva dotyky
+  document.addEventListener('touchstart', function () {}, { passive: true });
+
   // Veľké panely podľa výberu z adminu: existujúce si nechajú kresbu, ostatné sa vytvoria z karty
   function pick(data) {
     var track = document.querySelector('.show-track');
@@ -214,7 +217,8 @@
         var img = el('img', 'art art-shot');
         img.src = shot.getAttribute('src');
         img.alt = '';
-        panel.querySelector('.art').replaceWith(img);
+        panel.classList.add('has-shot');
+        panel.querySelector('.art').after(img);
       }
     });
   }
