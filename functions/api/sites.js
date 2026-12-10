@@ -57,8 +57,10 @@ const urls = (data) => [...data.added, ...Object.values(data.edits)].map((s) => 
 
 const badLink = () => reply({ error: 'Zadajte názov a platný odkaz (https://…)' }, 400);
 
+// Verejnosť nedostane stránky, ktoré majú vypnuté „Na webe“.
 export async function onRequestGet({ env }) {
-  return reply(await load(env));
+  const data = await load(env);
+  return reply({ ...data, added: data.added.filter((s) => !s.off) });
 }
 
 export async function onRequestPost({ request, env }) {
@@ -89,7 +91,8 @@ export async function onRequestPost({ request, env }) {
     } else {
       const index = data.added.findIndex((s) => s.id === body.id);
       if (index === -1) return reply({ error: 'Stránka sa nenašla' }, 404);
-      data.added[index] = { id: body.id, ...site };
+      const { off } = data.added[index];
+      data.added[index] = { id: body.id, ...site, ...(off && { off }) };
     }
   } else if (action === 'edit') {
     // Úprava pôvodnej stránky z HTML: ukladajú sa len zmenené polia.
@@ -101,6 +104,12 @@ export async function onRequestPost({ request, env }) {
     else delete data.edits[target];
   } else if (action === 'remove') {
     data.added = data.added.filter((s) => s.id !== body.id);
+  } else if (action === 'visibility') {
+    // Pridaná stránka: vypnutie ju skryje, ale nezmaže.
+    const found = data.added.find((s) => s.id === body.id);
+    if (!found) return reply({ error: 'Stránka sa nenašla' }, 404);
+    if (body.visible) delete found.off;
+    else found.off = true;
   } else if (action === 'hide' || action === 'show') {
     const name = text(body.name, 60);
     data.hidden = data.hidden.filter((n) => n !== name);

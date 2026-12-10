@@ -1,8 +1,20 @@
 // GET /p/ID – otvorí HTML stránku z adminu, /p/ID?download ju stiahne ako súbor.
 // Stránka beží v "sandboxe" (cudzí pôvod), takže jej skripty sa nedostanú k prihláseniu správcu.
+import { isAdmin } from '../_lib/auth.js';
+
+// Stránka s vypnutým „Na webe“ sa neotvorí ani cez priamy odkaz (okrem správcu).
+async function isOff(env, id) {
+  const data = await env.SIGNUPS.get('_sites', 'json');
+  const url = '/p/' + id;
+  return !!data && ((data.added || []).some((s) => s.url === url && s.off) ||
+    Object.entries(data.edits || {}).some(([name, s]) => s.url === url && (data.hidden || []).includes(name)));
+}
+
 export async function onRequestGet({ request, params, env }) {
   const file = await env.SIGNUPS.get('_file:' + params.id, 'json');
-  if (!file) return new Response('Stránka sa nenašla', { status: 404 });
+  if (!file || ((await isOff(env, params.id)) && !(await isAdmin(request, env)))) {
+    return new Response('Stránka sa nenašla', { status: 404 });
+  }
 
   const headers = {
     'Content-Type': 'text/html; charset=utf-8',

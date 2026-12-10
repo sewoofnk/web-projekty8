@@ -26,6 +26,13 @@
     #html { font-family: ui-monospace, Consolas, monospace; font-size: 0.85rem; }
     #preview { width: 100%; height: 320px; border: 1px solid var(--clr-border-hover); border-radius: 0.5rem; background: #fff; }
     details { margin-top: 1.5rem; }
+    .switch { display: inline-flex; align-items: center; gap: 0.4rem; cursor: pointer; font-size: 0.85rem; flex: none; }
+    .switch input { appearance: none; -webkit-appearance: none; width: 2.6rem; height: 1.5rem; margin: 0; border-radius: 1rem;
+      background: var(--clr-muted); position: relative; cursor: pointer; transition: background 0.2s; }
+    .switch input::after { content: ""; position: absolute; top: 0.17rem; left: 0.17rem; width: 1.16rem; height: 1.16rem;
+      border-radius: 50%; background: #fff; transition: transform 0.2s; }
+    .switch input:checked { background: #22c55e; }
+    .switch input:checked::after { transform: translateX(1.1rem); }
     summary { cursor: pointer; color: var(--clr-muted); }
     [hidden] { display: none !important; }
   </style>
@@ -100,6 +107,7 @@
       </form>
 
       <h2>Stránky na portáli</h2>
+      <p class="form-status">Vypnutím „Na webe“ stránka z portálu zmizne a dá sa kedykoľvek zapnúť späť. „Vymazať“ ju zmaže natrvalo.</p>
       <div id="list"></div>
 
       <h2>Prihlásenie</h2>
@@ -157,7 +165,7 @@
         values.status = changes.status || original.status;
         return { original: original, values: values, hidden: data.hidden.indexOf(original.name) !== -1 };
       }).concat(data.added.map(function (site) {
-        return { id: site.id, values: Object.assign({ icon: '', color: '', status: 'active' }, site, { status: site.status || 'active' }) };
+        return { id: site.id, hidden: !!site.off, values: Object.assign({ icon: '', color: '', status: 'active' }, site, { status: site.status || 'active' }) };
       }));
     }
 
@@ -205,7 +213,7 @@
       var isFile = /^\/p\//.test(item.values.url);
       $('html-box').open = isFile;
       if (!isFile) return;
-      fetch(item.values.url + '?download').then(function (r) {
+      fetch(item.values.url + '?download', { headers: key ? { 'X-Admin-Key': key } : {} }).then(function (r) {
         if (!r.ok) throw new Error('Kód stránky sa nepodarilo načítať.');
         var match = /UTF-8''([^;]+)/.exec(r.headers.get('Content-Disposition') || '');
         if (match) filename = decodeURIComponent(match[1]);
@@ -248,14 +256,25 @@
         change(request(item, Object.assign({}, v, { status: state.value })), 'Stav zmenený.');
       });
 
-      div.append(dot, label, state, button('Upraviť', function () { startEditing(item); }));
-      if (item.original) {
-        div.append(button(item.hidden ? 'Obnoviť' : 'Odstrániť', function () {
-          change({ action: item.hidden ? 'show' : 'hide', name: item.original.name }, item.hidden ? 'Obnovené.' : 'Odstránené.');
-        }));
-      } else {
-        div.append(button('Odstrániť', function () {
-          if (confirm('Natrvalo odstrániť „' + v.name + '“?')) change({ action: 'remove', id: item.id }, 'Odstránené.');
+      var shown = document.createElement('label');
+      shown.className = 'switch';
+      var box = document.createElement('input');
+      box.type = 'checkbox';
+      box.checked = !item.hidden;
+      box.setAttribute('aria-label', 'Zobraziť na webe: ' + v.name);
+      box.addEventListener('change', function () {
+        var body = item.original
+          ? { action: box.checked ? 'show' : 'hide', name: item.original.name }
+          : { action: 'visibility', id: item.id, visible: box.checked };
+        change(body, box.checked ? 'Zobrazené na webe.' : 'Skryté z webu.');
+      });
+      shown.append(box, 'Na webe');
+
+      div.append(dot, label, shown, state, button('Upraviť', function () { startEditing(item); }));
+      // Pôvodné stránky sú zapísané v kóde, dajú sa len vypnúť.
+      if (!item.original) {
+        div.append(button('Vymazať', function () {
+          if (confirm('Natrvalo vymazať „' + v.name + '“?')) change({ action: 'remove', id: item.id }, 'Vymazané.');
         }));
       }
       $('list').append(div);
