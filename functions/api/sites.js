@@ -4,7 +4,6 @@
 import { isAdmin } from '../_lib/auth.js';
 
 const KEY = '_sites';
-const MAX_HTML = 1_000_000;
 const FILE_URL = /^\/p\/([\w-]+)$/;
 const STATUSES = ['active', 'soon', 'inactive'];
 const headers = { 'Cache-Control': 'no-store' };
@@ -33,15 +32,6 @@ function fields(body) {
     out.url = url.href;
   }
   return out;
-}
-
-// Uloží HTML do KV pod novým ID (zmena sa tak prejaví hneď) a vráti jeho adresu.
-async function saveFile(env, body) {
-  const id = crypto.randomUUID();
-  let filename = text(body.filename, 80).replace(/[\\/"]/g, '') || 'stranka';
-  if (!/\.html?$/i.test(filename)) filename += '.html';
-  await env.SIGNUPS.put('_file:' + id, JSON.stringify({ html: body.html, filename }));
-  return '/p/' + id;
 }
 
 // Zmaže súbory, na ktoré už žiadna stránka neodkazuje.
@@ -74,12 +64,6 @@ export async function onRequestPost({ request, env }) {
   if (action === 'check') return reply(data);
 
   const before = urls(data);
-  if (typeof body.html === 'string' && body.html.trim() && ['add', 'update', 'edit'].includes(action)) {
-    if (body.html.length > MAX_HTML) return reply({ error: 'HTML je príliš veľké (najviac 1 MB)' }, 413);
-    if (!text(body.name, 60) && action !== 'edit') return badLink();
-    body.url = await saveFile(env, body);
-  }
-
   if (action === 'add' || action === 'update') {
     const site = fields(body);
     if (!site || !site.name || !site.url) return badLink();

@@ -11,11 +11,16 @@ async function isOff(env, id) {
 }
 
 export async function onRequestGet({ request, params, env }) {
-  const file = await env.SIGNUPS.get('_file:' + params.id, 'json');
-  const admin = !!file && (await isAdmin(request, env));
-  if (!file || (!admin && (await isOff(env, params.id)))) {
+  const { value, metadata } = await env.SIGNUPS.getWithMetadata('_file:' + params.id, 'stream');
+  const admin = !!value && (await isAdmin(request, env));
+  if (!value || (!admin && (await isOff(env, params.id)))) {
     return new Response('Stránka sa nenašla', { status: 404 });
   }
+
+  // Nové súbory sú uložené priamo (názov je v metadátach), staršie ako JSON { html, filename }.
+  const file = metadata?.filename
+    ? { html: value, filename: metadata.filename, size: metadata.size }
+    : await new Response(value).json();
 
   const headers = {
     'Content-Type': 'text/html; charset=utf-8',
@@ -24,6 +29,7 @@ export async function onRequestGet({ request, params, env }) {
     'Cache-Control': 'no-store',
   };
   if (admin && new URL(request.url).searchParams.has('download')) {
+    if (file.size) headers['X-File-Size'] = String(file.size);
     headers['Content-Disposition'] = `attachment; filename*=UTF-8''${encodeURIComponent(file.filename)}`;
   }
   return new Response(file.html, { headers });

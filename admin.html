@@ -73,10 +73,11 @@
         <label for="url">Odkaz</label>
         <input type="text" id="url" placeholder="https://… (alebo nechajte prázdne a vložte HTML)">
         <details id="html-box">
-          <summary>HTML stránka: nahrať súbor alebo napísať (na webe sa dá otvoriť)</summary>
+          <summary>HTML stránka: nahrať súbor (do 25 MB) alebo napísať (na webe sa dá otvoriť)</summary>
           <div class="contact-form">
             <label for="file">Súbor .html</label>
             <input type="file" id="file" accept=".html,.htm,text/html">
+            <p class="form-status" id="big-note" hidden></p>
             <label for="html">Kód stránky</label>
             <textarea id="html" rows="12" spellcheck="false" autocapitalize="off" placeholder="<h1>Ahoj</h1>"></textarea>
             <button type="button" class="download-btn contact-submit" id="preview-btn">Náhľad</button>
@@ -158,6 +159,30 @@
     var editing = null; // upravovaná položka zoznamu
     var filename = '';
     var loadedHtml = ''; // pôvodný kód upravovanej stránky
+    var bigFile = null; // veľký súbor sa neukazuje v textovom poli, posiela sa priamo
+    var MAX_FILE = 25 * 1024 * 1024;
+    var MAX_TEXT = 500 * 1024; // väčší kód by textové pole na mobile spomalil
+
+    function megabytes(bytes) { return (bytes / 1048576).toFixed(1).replace('.', ',') + ' MB'; }
+
+    // Prázdny text = bežné zobrazenie kódu v poli
+    function bigNote(text) {
+      $('big-note').textContent = text;
+      $('big-note').hidden = !text;
+      $('html').disabled = !!text;
+    }
+
+    function upload(file, name) {
+      var headers = { 'Content-Type': 'text/html', 'X-Filename': encodeURIComponent(name) };
+      if (key) headers['X-Admin-Key'] = key;
+      say('Nahrávam ' + megabytes(file.size) + '…');
+      return fetch('/api/upload', { method: 'POST', headers: headers, body: file }).then(function (r) {
+        return r.json().then(function (data) {
+          if (!r.ok) throw new Error(data.error);
+          return data.url;
+        });
+      });
+    }
     var current = null; // posledné dáta zo servera
 
     // Zjednotí pôvodné aj pridané stránky do jedného tvaru a zoradí ich ako na webe.
@@ -208,7 +233,6 @@
       Object.keys(values).forEach(function (k) {
         body[k] = values[k] === (item.original[k] || '') ? '' : values[k];
       });
-      if (values.html) Object.assign(body, { html: values.html, filename: values.filename });
       return body;
     }
 
@@ -240,6 +264,8 @@
     // Pri úprave nahranej stránky načíta jej kód, aby sa dal prepísať.
     function loadHtml(item) {
       filename = loadedHtml = '';
+      bigFile = null;
+      bigNote('');
       $('file').value = $('html').value = '';
       $('preview').hidden = true;
       var isFile = /^\/p\//.test(item.values.url);
@@ -249,9 +275,15 @@
         if (!r.ok) throw new Error('Kód stránky sa nepodarilo načítať.');
         var match = /UTF-8''([^;]+)/.exec(r.headers.get('Content-Disposition') || '');
         if (match) filename = decodeURIComponent(match[1]);
+        var size = Number(r.headers.get('X-File-Size'));
+        if (size > MAX_TEXT) {
+          r.body.cancel();
+          if (editing === item) bigNote('Nahraný súbor má ' + megabytes(size) + ', kód sa tu nezobrazuje. Vyberte nový súbor, ak ho chcete nahradiť.');
+          return null;
+        }
         return r.text();
       }).then(function (code) {
-        if (editing !== item) return;
+        if (editing !== item || code === null) return;
         // textarea mení konce riadkov, preto sa porovnáva s jej hodnotou
         $('html').value = code;
         loadedHtml = $('html').value;
@@ -262,6 +294,8 @@
       editing = null;
       $('add').reset();
       filename = loadedHtml = '';
+      bigFile = null;
+      bigNote('');
       $('html-box').open = false;
       $('preview').hidden = true;
       $('form-title').textContent = 'Pridať stránku';
@@ -432,29 +466,49 @@
       FIELDS.forEach(function (k) { values[k] = $(k).value.trim(); });
       var code = $('html').value;
       // HTML sa posiela, len keď je nové alebo zmenené.
-      if (code.trim() && code !== loadedHtml) {
-        values.html = code;
-        values.filename = filename || values.name;
-      }
-      if (!values.url && !values.html) return say('Zadajte odkaz alebo vložte HTML.', 'error');
-      if (editing) change(request(editing, values), 'Uložené.');
-      else change(Object.assign({ action: 'add' }, values), 'Pridané.');
+      var file = bigFile || (code.trim() && code !== loadedHtml ? new Blob([code]) : null);
+      if (!values.url && !file) return say('Zadajte odkaz alebo vložte HTML.', 'error');
+      var item = editing;
+      var save = function () {
+        if (item) return change(request(item, values), 'Uložené.');
+        return change(Object.assign({ action: 'add' }, values), 'Pridané.');
+      };
+      if (!file) return save();
+      if (file.size > MAX_FILE) return say('Súbor je väčší ako 25 MB.', 'error');
+      $('save').disabled = true;
+      upload(file, filename || values.name)
+        .then(function (url) { values.url = url; return save(); })
+        .catch(fail)
+        .then(function () { $('save').disabled = false; });
     });
     $('cancel').addEventListener('click', stopEditing);
     $('file').addEventListener('change', function () {
       var file = this.files[0];
       if (!file) return;
-      if (file.size > 1000000) return say('Súbor je väčší ako 1 MB.', 'error');
-      file.text().then(function (code) {
+      if (file.size > MAX_FILE) return say('Súbor je väčší ako 25 MB.', 'error');
+      var ready = function () {
         filename = file.name;
-        $('html').value = code;
         if (!$('name').value) $('name').value = file.name.replace(/\.html?$/i, '');
         say('Súbor načítaný, ešte ho uložte.', 'ok');
+      };
+      if (file.size > MAX_TEXT) {
+        bigFile = file;
+        $('html').value = '';
+        bigNote('Vybraný súbor „' + file.name + '“ má ' + megabytes(file.size) + ', kód sa tu nezobrazuje.');
+        return ready();
+      }
+      bigFile = null;
+      bigNote('');
+      file.text().then(function (code) {
+        $('html').value = code;
+        ready();
       });
     });
     $('preview-btn').addEventListener('click', function () {
-      $('preview').srcdoc = $('html').value;
-      $('preview').hidden = false;
+      (bigFile ? bigFile.text() : Promise.resolve($('html').value)).then(function (code) {
+        $('preview').srcdoc = code;
+        $('preview').hidden = false;
+      });
     });
 
     ['🎬', '🎵', '📺', '✈️', '⚽', '📊', '💰', '🛒', '☁️', '⚡', '🗺️', '🎮', '📷', '🔧', '⭐', '🌐'].forEach(function (symbol) {
