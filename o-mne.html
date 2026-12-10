@@ -2,299 +2,279 @@
 <html lang="sk">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>O mne | molej.dev</title>
   <meta name="description" content="Matúš Olejník – autor všetkých projektov na molej.dev. Podrobný popis každého projektu.">
-  <meta name="theme-color" content="#0f0f13">
+  <meta name="theme-color" content="#0b0a1a">
   <script src="theme.js"></script>
+  <script>document.documentElement.classList.add('js');</script>
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="parallax.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 </head>
-<body class="about-page">
+<body>
 
-  <header>
-    <div class="header-inner">
-      <a class="header-logo" href="index.html" aria-label="molej.dev – domov">
-        <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <rect width="32" height="32" rx="8" fill="white" fill-opacity="0.15"/>
-          <path d="M8 16L14 10L20 16L26 10" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-          <path d="M8 22L14 16L20 22L26 16" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.6"/>
-        </svg>
+  <div class="progress" id="progress"></div>
+
+  <header id="header">
+    <div class="wrap bar">
+      <a class="logo" href="index.html" aria-label="molej.dev – domov">
+        <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 16l6-6 6 6 6-6"/><path d="M8 22l6-6 6 6 6-6" opacity=".6"/></svg>
         <span>molej.dev</span>
       </a>
-      <div class="header-right">
-        <nav class="header-nav" aria-label="Hlavná navigácia">
-          <a href="index.html#projekty">Projekty</a>
-          <a href="o-mne.html" aria-current="page">O mne</a>
-          <a href="index.html#kontakt">Kontakt</a>
-        </nav>
-        <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Prepnúť svetlý/tmavý režim" title="Prepnúť svetlý/tmavý režim">
-          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="4"/>
-            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
-          </svg>
-          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>
-          </svg>
+      <nav aria-label="Hlavná navigácia">
+        <a href="index.html#projekty">Projekty</a>
+        <a href="o-mne.html" aria-current="page">O mne</a>
+        <a href="index.html#kontakt">Kontakt</a>
+        <button type="button" class="theme" id="theme-toggle" aria-label="Prepnúť svetlý/tmavý režim" title="Prepnúť svetlý/tmavý režim">
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
         </button>
-      </div>
+      </nav>
     </div>
   </header>
 
-  <section class="hero">
-    <div class="hero-inner">
-      <p class="hero-label">Autor</p>
-      <h1 class="hero-title">O mne</h1>
-      <div class="pulse-line" aria-hidden="true"></div>
-      <p class="hero-sub">Matúš Olejník a projekty, ktoré som vytvoril.</p>
-    </div>
-    <div class="hero-blob blob1"></div>
-    <div class="hero-blob blob2"></div>
-  </section>
+  <main id="top">
 
-  <main>
-    <div class="container">
-
-      <div class="about-box">
-        <p class="about-lead">Moje meno je – <strong>M. Olejník</strong>. Projekty na tejto stránke sú moje, od nápadu až po hotovú web aplikáciu.</p>
-        <p class="about-lead">Nižšie nájdeš v skratke podrobný popis každého z nich:</p>
+    <section class="hero small" data-scene>
+      <canvas class="layer" id="stars" data-speed=".6" aria-hidden="true"></canvas>
+      <span class="shooting" aria-hidden="true"></span>
+      <div class="orb-pos" data-speed=".55" data-mouse="14" aria-hidden="true"><div class="orb"></div></div>
+      <svg class="layer range r1" data-ridge="1" data-speed=".42" data-mouse="8" aria-hidden="true"></svg>
+      <div class="hero-content" id="hero-content">
+        <p class="pill">Autor</p>
+        <h1>O mne</h1>
+        <p class="sub">Matúš Olejník a projekty, ktoré som vytvoril.</p>
       </div>
+      <svg class="layer range r2" data-ridge="2" data-speed=".26" data-mouse="16" aria-hidden="true"></svg>
+      <div class="layer mist" data-speed=".2" data-mouse="28" aria-hidden="true"></div>
+      <svg class="layer range r3" data-ridge="3" data-speed=".12" data-mouse="26" aria-hidden="true"></svg>
+      <svg class="layer range r4" data-ridge="4" data-speed="0" aria-hidden="true"></svg>
+      
+    </section>
 
-      <h2 class="section-title">Projekty podrobnejšie</h2>
+    <section class="band" data-scene>
+      <div class="giant" data-x="-.3" aria-hidden="true">PROJEKTY · PROJEKTY</div>
+      <div class="glow" style="--c:#8b5cf6;top:4%;left:-14%" data-depth=".12" aria-hidden="true"></div>
+      <div class="glow" style="--c:#06b6d4;top:45%;right:-14%" data-depth="-.1" aria-hidden="true"></div>
+      <div class="wrap">
+        <div class="head reveal">
+          <p class="kicker">M. Olejník</p>
+          <h2>Projekty podrobnejšie</h2>
+          <p style="position:relative;margin-top:.8rem;color:var(--muted)">Projekty na tejto stránke sú moje, od nápadu až po hotovú web aplikáciu.</p>
+        </div>
 
-      <div class="detail-list">
+        <div class="detail-list">
 
-        <!-- FlightRadar -->
-        <article class="detail" id="flightradar" style="--icon-color: #6366f1;">
-          <div class="card-icon" style="--icon-color: #6366f1; --icon-bg: #eef2ff;">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/>
-            </svg>
+      <article class="glass detail reveal" id="flightradar" style="--icon-color: #6366f1;">
+        <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg></div>
+        <div>
+          <h3>FlightRadar</h3>
+          <span class="detail-tag">Letecké dáta</span>
+          <p>Webová aplikácia, ktorá ukazuje lietadlá na mape v takmer reálnom čase. Je určená pre každého, koho zaujíma, čo sa práve deje na oblohe.</p>
+          <ul>
+                <li>Mapa lietadiel so siluetami a farbami podľa typu.</li>
+                <li>Detail lietadla: trasa, priebeh letu, fotka a stopa letu.</li>
+                <li>Letiská s diagramom, počasím METAR, príletmi a odletmi.</li>
+                <li>Na iPhone sa dá pridať na plochu ako aplikácia.</li>
+          </ul>
+          <div class="detail-links">
+            <a class="link card-link" href="https://flightradar8.pages.dev" target="_blank" rel="noopener">Otvoriť projekt →</a>
           </div>
-          <div>
-            <h3>FlightRadar</h3>
-            <span class="detail-tag">Letecké dáta</span>
-            <p>Webová aplikácia, ktorá zobrazuje aktuálne letové údaje v reálnom čase. Je určená pre každého, koho zaujíma, čo sa práve deje na oblohe.</p>
-            <div class="detail-links">
-              <a class="card-link" href="https://flightradar8.pages.dev" target="_blank" rel="noopener">Otvoriť projekt →</a>
-            </div>
-          </div>
-        </article>
+        </div>
+      </article>
 
-        <!-- 8šport -->
-        <article class="detail" id="8sport" style="--icon-color: #10b981;">
-          <div class="card-icon" style="--icon-color: #10b981; --icon-bg: #ecfdf5;">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z"/>
-              <path d="M12 6v6l4 2"/>
-            </svg>
+      <article class="glass detail reveal" id="8sport" style="--icon-color: #10b981;">
+        <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></div>
+        <div>
+          <h3>8šport</h3>
+          <span class="detail-tag">Šport</span>
+          <p>Osobný športový prehľad, ktorý spája zápasy sledovaných súťaží na jednej stránke so živým skóre, tabuľkami a správami.</p>
+          <ul>
+                <li>Hokej, futbal, tenis, basketbal, hádzaná, volejbal aj Formula 1.</li>
+                <li>Detail zápasu s gólmi, trestami a štatistikami.</li>
+                <li>Obľúbené tímy s upozorneniami a kalendárom.</li>
+                <li>Funguje na mobile aj na televízore s diaľkovým ovládačom.</li>
+          </ul>
+          <div class="detail-links">
+            <a class="link card-link" href="https://8sport.pages.dev" target="_blank" rel="noopener">Otvoriť projekt →</a>
           </div>
-          <div>
-            <h3>8šport</h3>
-            <span class="detail-tag">Šport</span>
-            <p>Informačná stránka o športových výsledkoch.</p>
-            <div class="detail-links">
-              <a class="card-link" href="https://olejsport.pages.dev" target="_blank" rel="noopener">Otvoriť projekt →</a>
-            </div>
-          </div>
-        </article>
+        </div>
+      </article>
 
-        <!-- Kde Lacnejšie -->
-        <article class="detail" data-status="soon" id="kde-lacnejsie" style="--icon-color: #f59e0b;">
-          <div class="card-icon" style="--icon-color: #f59e0b; --icon-bg: #fffbeb;">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/>
-              <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>
-            </svg>
+      <article class="glass detail reveal" id="betstats" style="--icon-color: #3b82f6;">
+        <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M8 16V9M13 16V5M18 16v-4"/></svg></div>
+        <div>
+          <h3>Betstats</h3>
+          <span class="detail-tag">Štatistiky</span>
+          <p>Osobný nástroj, ktorý zo štatistík hokejových zápasov odhaduje pravdepodobnosť výhry a overuje ju na starších zápasoch.</p>
+          <ul>
+                <li>Odhad pravdepodobnosti výhry v hokeji (slovenská extraliga a NHL).</li>
+                <li>Model zohľadňuje domáce prostredie, brankára, absencie, formu a únavu.</li>
+                <li>Porovnanie odhadu modelu s kurzami stávkových kancelárií.</li>
+                <li>Súkromný nástroj – vyžaduje prihlásenie.</li>
+          </ul>
+          <div class="detail-links">
+            <a class="link card-link" href="https://betstats8.pages.dev" target="_blank" rel="noopener">Otvoriť projekt →</a>
           </div>
-          <div>
-            <h3>Kde Lacnejšie</h3>
-            <span class="detail-tag">Porovnávač cien</span>
-            <p>Aplikácia „Porovnaj to", v ktorej porovnáš ceny a nájdeš najlepšiu ponuku, aby si pri nákupe nepreplácal. <strong>PRIPRAVUJE SA</strong></p>
-            <div class="detail-links">
-              <a class="card-link" href="https://porovnajto.pages.dev" target="_blank" rel="noopener">Otvoriť projekt →</a>
-            </div>
-          </div>
-        </article>
+        </div>
+      </article>
 
-        <!-- Hex-Pulse -->
-        <article class="detail" id="hex-pulse" style="--icon-color: #ec4899;">
-          <div class="card-icon" style="--icon-color: #ec4899; --icon-bg: #fdf2f8;">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-              <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
-            </svg>
+      <article class="glass detail reveal" id="kde-lacnejsie" style="--icon-color: #f59e0b;" data-status="soon">
+        <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg></div>
+        <div>
+          <h3>Kde Lacnejšie</h3>
+          <span class="detail-tag">Porovnávač cien</span>
+          <p>Aplikácia „Porovnaj to“, v ktorej porovnáš ceny potravín a drogérie v slovenských reťazcoch a nájdeš najlepšiu ponuku.</p>
+          <ul>
+                <li>Porovnávanie cien potravín a drogérie v slovenských reťazcoch.</li>
+                <li>Pomáha, aby si pri nákupe nepreplácal.</li>
+          </ul>
+          <div class="detail-links">
+            <a class="link card-link" href="https://porovnajto.pages.dev" target="_blank" rel="noopener">Otvoriť projekt →</a>
           </div>
-          <div>
-            <h3>Hex‑Pulse</h3>
-            <span class="detail-tag">Bezpečnosť</span>
-            <p>Zabezpečený systém na správu hesiel, dokumentov a prístupov. Beží hlavne ako desktopový program pre Windows, s iOS aplikáciou ako sprievodcom.</p>
-            <ul>
-              <li>Heslá a dokumenty šifruje pomocou <strong>AES‑256‑GCM</strong>.</li>
-              <li>Prístupovou bránou sú <strong>TOTP kódy</strong> z telefónu.</li>
-              <li>Databázu a koreňový kľúč chráni <strong>Shamirovo zdieľanie tajomstva</strong>.</li>
-              <li>Prístup riadi hierarchia rolí <strong>Admin, Manager a User</strong>.</li>
-              <li>Funguje offline – bez internetu a licenčného servera, dáta neopustia zariadenie bez exportu.</li>
-              <li>Auditný denník s hashmi zaznamenáva zmeny, takže zásah do histórie sa dá odhaliť.</li>
-            </ul>
-            <div class="detail-links">
-              <a class="card-link" href="https://hexpulse.pages.dev" target="_blank" rel="noopener">Otvoriť projekt →</a>
-            </div>
-          </div>
-        </article>
+        </div>
+      </article>
 
-        <!-- Jutube -->
-        <article class="detail" id="jutube" style="--icon-color: #ef4444;">
-          <div class="card-icon" style="--icon-color: #ef4444; --icon-bg: #fef2f2;">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M22.54 6.42a2.78 2.78 0 0 0-1.95-1.96C18.88 4 12 4 12 4s-6.88 0-8.59.46A2.78 2.78 0 0 0 1.46 6.42 29 29 0 0 0 1 12a29 29 0 0 0 .46 5.58 2.78 2.78 0 0 0 1.95 1.96C5.12 20 12 20 12 20s6.88 0 8.59-.46a2.78 2.78 0 0 0 1.95-1.96A29 29 0 0 0 23 12a29 29 0 0 0-.46-5.58z"/>
-              <polygon points="9.75 15.02 15.5 12 9.75 8.98 9.75 15.02" fill="currentColor" stroke="none"/>
-            </svg>
+      <article class="glass detail reveal" id="hex-pulse" style="--icon-color: #ec4899;">
+        <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div>
+        <div>
+          <h3>Hex‑Pulse</h3>
+          <span class="detail-tag">Bezpečnosť</span>
+          <p>Zabezpečený systém na správu hesiel, dokumentov a prístupov. Beží hlavne ako desktopový program pre Windows, s iOS aplikáciou ako sprievodcom.</p>
+          <ul>
+                <li>Šifrovanie AES‑256‑GCM, vstup cez TOTP kódy z telefónu.</li>
+                <li>Shamirovo zdieľanie tajomstva chráni databázu a koreňový kľúč.</li>
+                <li>Role Admin, Manager a User, auditný denník s hashmi.</li>
+                <li>Funguje offline. Program pre Windows s iOS sprievodcom.</li>
+          </ul>
+          <div class="detail-links">
+            <a class="link card-link" href="https://hexpulse.pages.dev" target="_blank" rel="noopener">Otvoriť projekt →</a>
           </div>
-          <div>
-            <h3>Jutube</h3>
-            <span class="detail-tag">Userscript do prehliadača</span>
-            <p>Skript pre Tampermonkey alebo Violentmonkey, ktorý na adrese <strong>youtube.com/robots.txt</strong> otvorí vlastnú stránku s vyhľadávaním a vlastným prehrávačom videí bez reklám.</p>
-            <ul>
-              <li>Vyhľadávanie videí, playlistov a Shorts.</li>
-              <li>Odkazy <strong>youtube.com/jwatch?v=…</strong> a <strong>/jshorts/…</strong> otvoria video priamo v Jutube.</li>
-              <li>Voliteľné automatické presmerovanie bežných odkazov na YouTube.</li>
-              <li>Inštaluje sa jedným kliknutím, návod je na hlavnej stránke pri karte Jutube.</li>
-            </ul>
-            <div class="detail-links">
-              <a class="card-link" href="index.html#projekty">Návod na inštaláciu →</a>
-              
-            </div>
-          </div>
-        </article>
+        </div>
+      </article>
 
-        <!-- Filmy -->
-        <article class="detail" id="filmy" style="--icon-color: #8b5cf6;">
-          <div class="card-icon" style="--icon-color: #8b5cf6; --icon-bg: #f5f3ff;">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-              <rect x="2" y="3" width="20" height="18" rx="2"/>
-              <path d="M7 3v18M17 3v18M2 9h5M2 15h5M17 9h5M17 15h5"/>
-            </svg>
+      <article class="glass detail reveal" id="filmy" style="--icon-color: #8b5cf6;">
+        <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="18" rx="2"/><path d="M7 3v18M17 3v18M2 9h5M2 15h5M17 9h5M17 15h5"/></svg></div>
+        <div>
+          <h3>Filmy</h3>
+          <span class="detail-tag">Video hosting</span>
+          <p>Video hosting bez reklám so zoznamom odkazov, prihlásením používateľov a rolou admin.</p>
+          <ul>
+                <li>Prehrávač odkazov z YouTube, Vimeo a Archive.org.</li>
+                <li>Nahrávanie videí a ukladanie odkazov pre prihlásených.</li>
+                <li>Obľúbené, „Pozrieť neskôr“ a pokračovanie v pozeraní.</li>
+                <li>Žánre, filtre, tmavá aj svetlá téma.</li>
+          </ul>
+          <div class="detail-links">
+            <a class="link card-link" href="https://filmosu.pages.dev" target="_blank" rel="noopener">Otvoriť projekt →</a>
           </div>
-          <div>
-            <h3>Filmy</h3>
-            <span class="detail-tag">Video hosting</span>
-            <p>Video hosting bez reklám so zoznamom odkazov, prihlásením používateľov a rolou admin.</p>
-            <ul>
-              <li>Prehrávač odkazov z YouTube, Vimeo a Archive.org priamo na stránke.</li>
-              <li>Nahrávanie videí a ukladanie odkazov pre prihlásených používateľov.</li>
-              <li>Obľúbené, „Pozrieť neskôr“ a pokračovanie v pozeraní tam, kde si skončil.</li>
-              <li>Žánre a filtre, tmavá aj svetlá téma.</li>
-            </ul>
-            <div class="detail-links">
-              <a class="card-link" href="https://filmosu.pages.dev" target="_blank" rel="noopener">Otvoriť projekt →</a>
-            </div>
-          </div>
-        </article>
+        </div>
+      </article>
 
-        <!-- FinStats -->
-        <article class="detail" id="finstats" style="--icon-color: #14b8a6;">
-          <div class="card-icon" style="--icon-color: #14b8a6; --icon-bg: #f0fdfa;">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-              <rect x="4" y="12" width="4" height="8" rx="1"/><rect x="10" y="7" width="4" height="13" rx="1"/><rect x="16" y="3" width="4" height="17" rx="1"/>
-            </svg>
+      <article class="glass detail reveal" id="finstats" style="--icon-color: #14b8a6;">
+        <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="12" width="4" height="8" rx="1"/><rect x="10" y="7" width="4" height="13" rx="1"/><rect x="16" y="3" width="4" height="17" rx="1"/></svg></div>
+        <div>
+          <h3>FinStats</h3>
+          <span class="detail-tag">Finančné údaje</span>
+          <p>Osobný nástroj na vyhľadávanie spoločností podľa názvu alebo IČO a prezeranie ich finančných údajov.</p>
+          <ul>
+                <li>Údaje z RPO, Registra účtovných závierok (SK) a ARES (CZ).</li>
+                <li>Orientačné skóre spoločnosti a grafy vývoja.</li>
+                <li>Vlastné portfólio sledovaných firiem a mapa katastra.</li>
+                <li>Slovenské aj české rozhranie.</li>
+          </ul>
+          <div class="detail-links">
+            <a class="link card-link" href="https://statsfin.pages.dev/" target="_blank" rel="noopener">Otvoriť projekt →</a>
           </div>
-          <div>
-            <h3>FinStats</h3>
-            <span class="detail-tag">Finančné údaje</span>
-            <p>Osobný nástroj na vyhľadávanie spoločností podľa názvu alebo IČO a prezeranie ich finančných údajov.</p>
-            <ul>
-              <li>Údaje z RPO a Registra účtovných závierok (SK) a z ARES (CZ).</li>
-              <li>Orientačné skóre spoločnosti a grafy vývoja.</li>
-              <li>Vlastné portfólio sledovaných firiem a mapa katastra.</li>
-              <li>Slovenské aj české rozhranie.</li>
-            </ul>
-            <div class="detail-links">
-              <a class="card-link" href="https://statsfin.pages.dev/" target="_blank" rel="noopener">Otvoriť projekt →</a>
-            </div>
-          </div>
-        </article>
+        </div>
+      </article>
 
-        <!-- Titulky z TV -->
-        <article class="detail" id="titulky" style="--icon-color: #22c55e;">
-          <div class="card-icon" style="--icon-color: #22c55e; --icon-bg: #f0fdf4;">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-              <rect x="2" y="5" width="20" height="14" rx="2"/>
-              <path d="M6 12h5M13 12h5M6 15.5h8"/>
-            </svg>
+      <article class="glass detail reveal" id="titulky" style="--icon-color: #22c55e;">
+        <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M6 12h5M13 12h5M6 15.5h8"/></svg></div>
+        <div>
+          <h3>Titulky z TV</h3>
+          <span class="detail-tag">Čítačka titulkov</span>
+          <p>Webová aplikácia, ktorá cez kameru telefónu číta titulky z televízie a zobrazí ich vo veľkom, čitateľnom texte.</p>
+          <ul>
+                <li>Rozpoznávanie textu (OCR) priamo v prehliadači.</li>
+                <li>Výber oblasti na obraze, kde sa titulky zobrazujú.</li>
+                <li>Nastaviteľná veľkosť písma a možnosť prekladu.</li>
+          </ul>
+          <div class="detail-links">
+            <a class="link card-link" href="https://titulkys.pages.dev/" target="_blank" rel="noopener">Otvoriť projekt →</a>
           </div>
-          <div>
-            <h3>Titulky z TV</h3>
-            <span class="detail-tag">Čítačka titulkov</span>
-            <p>Webová aplikácia, ktorá cez kameru telefónu číta titulky z televízie a zobrazí ich vo veľkom, čitateľnom texte.</p>
-            <ul>
-              <li>Rozpoznávanie textu (OCR) priamo v prehliadači.</li>
-              <li>Výber oblasti na obraze, kde sa titulky zobrazujú.</li>
-              <li>Nastaviteľná veľkosť písma a možnosť prekladu.</li>
-            </ul>
-            <div class="detail-links">
-              <a class="card-link" href="https://titulkys.pages.dev/" target="_blank" rel="noopener">Otvoriť projekt →</a>
-            </div>
-          </div>
-        </article>
+        </div>
+      </article>
 
-        <!-- Ignition Plane -->
-        <article class="detail" id="ignition-plane" style="--icon-color: #f97316;">
-          <div class="card-icon" style="--icon-color: #f97316; --icon-bg: #fff7ed;">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>
-            </svg>
+      <article class="glass detail reveal" id="jutube" style="--icon-color: #ef4444;">
+        <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="5"/><path d="M10 9l5 3-5 3z" fill="currentColor"/></svg></div>
+        <div>
+          <h3>Jutube</h3>
+          <span class="detail-tag">Userscript do prehliadača</span>
+          <p>Skript pre Tampermonkey alebo Violentmonkey, ktorý na adrese youtube.com/robots.txt otvorí vlastnú stránku s vyhľadávaním a vlastným prehrávačom videí bez reklám.</p>
+          <ul>
+                <li>Vyhľadávanie videí, playlistov a Shorts.</li>
+                <li>Odkazy youtube.com/jwatch?v=… a /jshorts/… otvoria video priamo v Jutube.</li>
+                <li>Voliteľné automatické presmerovanie bežných odkazov na YouTube.</li>
+          </ul>
+          <div class="detail-links">
+            <a class="link card-link" href="index.html#jutube">Návod na inštaláciu →</a>
           </div>
-          <div>
-            <h3>Ignition Plane</h3>
-            <span class="detail-tag">Letecký poradca</span>
-            <p>Pomocník pre pilotov a leteckých nadšencov, ktorý používaš vedľa simulátora <strong>Microsoft Flight Simulator 2024</strong>.</p>
-            <ul>
-              <li>Krokové postupy od štartu z cold &amp; dark až po vypnutie lietadla.</li>
-              <li>Výber lietadla: Airbus A320neo, Boeing 737 MAX 8, Airbus A350‑900, Boeing 747‑8, Boeing 787‑9 a Boeing 777‑300ER od PMDG.</li>
-              <li>Odkazy na nástroje, glosár, kabíny a vyhľadávanie.</li>
-              <li>Nie je určený na reálne letectvo, len na simuláciu.</li>
-            </ul>
-            <div class="detail-links">
-              <a class="card-link" href="https://ignition8.pages.dev/" target="_blank" rel="noopener">Otvoriť projekt →</a>
-            </div>
-          </div>
-        </article>
+        </div>
+      </article>
 
-        <!-- Cloudy -->
-        <article class="detail" id="cloudy" style="--icon-color: #06b6d4;">
-          <div class="card-icon" style="--icon-color: #06b6d4; --icon-bg: #ecfeff;">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/>
-            </svg>
+      <article class="glass detail reveal" id="ignition-plane" style="--icon-color: #f97316;">
+        <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg></div>
+        <div>
+          <h3>Ignition Plane</h3>
+          <span class="detail-tag">Letecký poradca</span>
+          <p>Pomocník pre pilotov a leteckých nadšencov, ktorý používaš vedľa simulátora Microsoft Flight Simulator 2024.</p>
+          <ul>
+                <li>Pomocník k simulátoru Microsoft Flight Simulator 2024.</li>
+                <li>Krokové postupy od cold &amp; dark až po vypnutie lietadla.</li>
+                <li>Airbus A320neo a A350, Boeing 737, 747, 787 a 777.</li>
+                <li>Len na simuláciu, nie na reálne letectvo.</li>
+          </ul>
+          <div class="detail-links">
+            <a class="link card-link" href="https://ignition8.pages.dev/" target="_blank" rel="noopener">Otvoriť projekt →</a>
           </div>
-          <div>
-            <h3>Cloudy</h3>
-            <span class="detail-tag">Počasie</span>
-            <p>Synoptická predpoveď počasia (Synoptik) s mapou, ktorá zobrazuje teploty a izobary v reálnom čase.</p>
-            <div class="detail-links">
-              <a class="card-link" href="https://cloudy8.pages.dev/#m=icon_eu&r=latest&l=temperature&lv=sfc&o=isobars&v=19.60,48.70,5.40" target="_blank" rel="noopener">Otvoriť projekt →</a>
-            </div>
-          </div>
-        </article>
+        </div>
+      </article>
 
+      <article class="glass detail reveal" id="cloudy" style="--icon-color: #06b6d4;">
+        <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg></div>
+        <div>
+          <h3>Cloudy</h3>
+          <span class="detail-tag">Počasie</span>
+          <p>Meteorologická aplikácia (Synoptik) s mapou pre Európu, predpoveďou z viacerých modelov a meraniami zo staníc.</p>
+          <ul>
+                <li>Mapy teploty, tlaku, vetra, zrážok a oblačnosti pre Európu.</li>
+                <li>Modely ICON‑EU, ECMWF, GFS a detailný ALADIN pre Slovensko.</li>
+                <li>Meteogram, Skew‑T a porovnanie modelov po kliknutí na miesto.</li>
+                <li>Merania z letísk a staníc (METAR, SYNOP).</li>
+          </ul>
+          <div class="detail-links">
+            <a class="link card-link" href="https://cloudy8.pages.dev/#m=icon_eu&amp;r=latest&amp;l=temperature&amp;lv=sfc&amp;o=isobars&amp;v=19.60,48.70,5.40" target="_blank" rel="noopener">Otvoriť projekt →</a>
+          </div>
+        </div>
+      </article>
+
+        </div>
+        <div class="center"><a class="btn primary" href="index.html#kontakt">Napíš mi</a></div>
       </div>
-
-      <div class="about-cta">
-        <a class="btn btn-primary" href="index.html#kontakt">Napíš mi</a>
-      </div>
-
-    </div>
+    </section>
   </main>
 
   <footer>
-    <div class="container footer-inner">
+    <div class="wrap">
       <span>© 2026 molej.dev · by Olejník Matúš</span>
       <span>Všetky práva vyhradené</span>
     </div>
   </footer>
 
+  <script src="parallax.js"></script>
   <script src="sites.js"></script>
 </body>
 </html>

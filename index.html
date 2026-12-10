@@ -2,310 +2,391 @@
 <html lang="sk">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Projekty | molej.dev</title>
-  <meta name="description" content="Zbierka webových aplikácií a projektov – letecké dáta, počasie, porovnávanie cien a ďalšie.">
-  <meta name="theme-color" content="#0f0f13">
+  <meta name="description" content="Zbierka webových aplikácií a projektov – letecké dáta, počasie, šport, porovnávanie cien a ďalšie.">
+  <meta name="theme-color" content="#0b0a1a">
   <script src="theme.js"></script>
+  <script>document.documentElement.classList.add('js');</script>
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="parallax.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 </head>
 <body>
 
-  <!-- Hero / Header -->
-  <header>
-    <div class="header-inner">
-      <a class="header-logo" href="#top" aria-label="molej.dev – domov">
-        <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <rect width="32" height="32" rx="8" fill="white" fill-opacity="0.15"/>
-          <path d="M8 16L14 10L20 16L26 10" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-          <path d="M8 22L14 16L20 22L26 16" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.6"/>
-        </svg>
+  <div class="progress" id="progress"></div>
+
+  <header id="header">
+    <div class="wrap bar">
+      <a class="logo" href="#top" aria-label="molej.dev – domov">
+        <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 16l6-6 6 6 6-6"/><path d="M8 22l6-6 6 6 6-6" opacity=".6"/></svg>
         <span>molej.dev</span>
       </a>
-      <div class="header-right">
-        <nav class="header-nav" aria-label="Hlavná navigácia">
-          <a href="#projekty">Projekty</a>
-          <a href="o-mne.html">O mne</a>
-          <a href="#kontakt">Kontakt</a>
-        </nav>
-        <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Prepnúť svetlý/tmavý režim" title="Prepnúť svetlý/tmavý režim">
-          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="4"/>
-            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
-          </svg>
-          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>
-          </svg>
+      <nav aria-label="Hlavná navigácia">
+        <a href="#projekty">Projekty</a>
+        <a href="o-mne.html">O mne</a>
+        <a href="#kontakt">Kontakt</a>
+        <button type="button" class="theme" id="theme-toggle" aria-label="Prepnúť svetlý/tmavý režim" title="Prepnúť svetlý/tmavý režim">
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
         </button>
-      </div>
+      </nav>
     </div>
   </header>
 
-  <!-- Hero -->
-  <section class="hero" id="top">
-    <div class="hero-inner">
-      <p class="hero-label">Portfólio</p>
-      <h1 class="hero-title">M-Projekty</h1>
-      <div class="pulse-line" aria-hidden="true"></div>
-      <p class="hero-sub">Portfolio webových aplikácií a projektov.</p>
-      <div class="hero-actions">
-        <a class="btn btn-primary" href="#projekty">Pozrieť projekty</a>
-        <a class="btn btn-ghost" href="#kontakt">Kontaktovať ma</a>
+  <main id="top">
+
+    <section class="hero" data-scene>
+      <canvas class="layer" id="stars" data-speed=".6" aria-hidden="true"></canvas>
+      <span class="shooting" aria-hidden="true"></span>
+      <div class="orb-pos" data-speed=".55" data-mouse="14" aria-hidden="true"><div class="orb"></div></div>
+      <svg class="layer range r1" data-ridge="1" data-speed=".42" data-mouse="8" aria-hidden="true"></svg>
+      <div class="hero-content" id="hero-content">
+        <p class="pill">Portfólio</p>
+        <h1>M‑Projekty</h1>
+        <p class="sub">Webové aplikácie a projekty od nápadu až po hotový výsledok.</p>
+        <div class="actions">
+          <a class="btn primary" href="#projekty">Pozrieť projekty</a>
+          <a class="btn" href="#kontakt">Kontaktovať ma</a>
+        </div>
       </div>
-      <p class="hero-stat"><strong id="project-count">7</strong> projektov v portfóliu</p>
+      <svg class="layer range r2" data-ridge="2" data-speed=".26" data-mouse="16" aria-hidden="true"></svg>
+      <div class="layer mist" data-speed=".2" data-mouse="28" aria-hidden="true"></div>
+      <svg class="layer range r3" data-ridge="3" data-speed=".12" data-mouse="26" aria-hidden="true"></svg>
+      <svg class="layer range r4" data-ridge="4" data-speed="0" aria-hidden="true"></svg>
+      <span class="scroll-hint" aria-hidden="true"></span>
+    </section>
+
+  <section class="band" id="o-mne" data-scene>
+    <div class="giant" data-x="-.35" aria-hidden="true">O MNE · O MNE</div>
+    <div class="glow" style="--c:#8b5cf6;top:10%;left:-12%" data-depth=".25" aria-hidden="true"></div>
+    <div class="shape" style="--c:#ec4899;--s:70px;top:16%;right:7%;border-radius:50%" data-depth="-.35" data-spin=".15" aria-hidden="true"></div>
+    <div class="shape" style="--c:#06b6d4;--s:42px;bottom:10%;left:6%;border-radius:10px" data-depth="-.55" data-spin=".3" aria-hidden="true"></div>
+
+    <div class="wrap">
+      <div class="head reveal">
+        <p class="kicker">Autor</p>
+        <h2>Matúš Olejník</h2>
+      </div>
+      <div class="about">
+        <div class="glass reveal">
+          <p>Projekty na tejto stránke sú moje, od nápadu až po hotovú web aplikáciu.</p>
+          <p>Letecké dáta, počasie, porovnávanie cien, financie, bezpečnosť aj zábava. Pri projektoch nájdeš tlačidlo <strong>Detail</strong> s podrobnejším popisom.</p>
+          <p><a class="btn" href="o-mne.html">Viac o mne →</a></p>
+        </div>
+        <div class="stats">
+          <div class="glass stat reveal"><b id="n-all" data-count>11</b><span>projektov</span></div>
+          <div class="glass stat reveal"><b id="n-active" data-count>10</b><span>aktívnych</span></div>
+          <div class="glass stat reveal"><b id="n-soon" data-count>1</b><span>sa pripravuje</span></div>
+          <div class="glass stat reveal"><b>100%</b><span>vlastná tvorba</span></div>
+        </div>
+      </div>
     </div>
-    <div class="hero-blob blob1"></div>
-    <div class="hero-blob blob2"></div>
   </section>
 
-  <!-- Cards -->
-  <main id="projekty">
-    <div class="container">
-      <h2 class="section-title">Moje práce</h2>
-      <p class="status-legend">
-        <span><i class="status-dot status-active"></i>Aktívny</span>
-        <span><i class="status-dot status-soon"></i>Pripravuje sa</span>
-        <span><i class="status-dot status-inactive"></i>Neaktívny</span>
-      </p>
-      <div class="cards-grid">
+  <section class="band" id="projekty" data-scene>
+    <div class="giant" data-x=".3" aria-hidden="true">PROJEKTY · PROJEKTY</div>
+    <div class="glow" style="--c:#ec4899;top:18%;right:-15%" data-depth=".3" aria-hidden="true"></div>
+    <div class="glow" style="--c:#06b6d4;bottom:6%;left:-15%" data-depth="-.2" aria-hidden="true"></div>
+    <div class="shape" style="--c:#f59e0b;--s:56px;top:9%;right:12%;border-radius:12px" data-depth="-.4" data-spin=".2" aria-hidden="true"></div>
 
-       
-          <!-- FlightRadar -->
-  <a href="https://flightradar8.pages.dev" target="_blank" class="card">
-    <div class="card-icon" style="--icon-color: #6366f1; --icon-bg: #eef2ff;">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/>
-      </svg>
-    </div>
-    <div class="card-body">
-      <h3 class="card-title">FlightRadar</h3>
-      <p class="card-desc">Zobrazuje aktuálne letové údaje v reálnom čase.</p>
-    </div>
-    <div class="card-footer">
-      <span class="card-link">Otvoriť projekt
-        <svg viewBox="0 0 20 20" fill="currentColor" width="16" height="16">
-          <path fill-rule="evenodd" d="M5.22 14.78a.75.75 0 0 0 1.06 0l7.22-7.22v5.69a.75.75 0 0 0 1.5 0v-7.5a.75.75 0 0 0-.75-.75h-7.5a.75.75 0 0 0 0 1.5h5.69L5.22 13.72a.75.75 0 0 0 0 1.06z"/>
-        </svg>
-      </span>
-    </div>
-  </a>
+    <div class="wrap">
+      <div class="head reveal">
+        <p class="kicker">Portfólio</p>
+        <h2>Moje práce</h2>
+        <div class="legend">
+          <span><i class="status-dot"></i>Aktívny</span>
+          <span><i class="status-dot status-soon"></i>Pripravuje sa</span>
+          <span><i class="status-dot status-inactive"></i>Neaktívny</span>
+        </div>
+      </div>
+      <div class="grid cards-grid" id="grid">
+        <div class="cell"><div class="reveal">
+          <article class="glass card" style="--icon-color: #6366f1;">
+            <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg></div>
+            <span class="tag">Letecké dáta</span>
+            <h3 class="card-title">FlightRadar</h3>
+            <p class="card-desc">Zobrazuje aktuálne letové údaje v reálnom čase.</p>
+            <div class="links card-footer">
+              <a class="link card-link" href="https://flightradar8.pages.dev" target="_blank" rel="noopener">Otvoriť ↗</a>
+              <button type="button" class="link more" aria-expanded="false" aria-controls="d-flightradar">Detail <span aria-hidden="true">▾</span></button>
+            </div>
+            <div class="details" id="d-flightradar"><div>
+              <ul>
+                <li>Mapa lietadiel so siluetami a farbami podľa typu.</li>
+                <li>Detail lietadla: trasa, priebeh letu, fotka a stopa letu.</li>
+                <li>Letiská s diagramom, počasím METAR, príletmi a odletmi.</li>
+                <li>Na iPhone sa dá pridať na plochu ako aplikácia.</li>
+              </ul>
+            </div></div>
+          </article>
+        </div></div>
 
-  <!-- 8ŠPORT -->
-  <a href="https://8sport.pages.dev" target="_blank" class="card">
-    <div class="card-icon" style="--icon-color: #10b981; --icon-bg: #ecfdf5;">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z"/>
-        <path d="M12 6v6l4 2"/>
-      </svg>
-    </div>
-    <div class="card-body">
-      <h3 class="card-title">8šport</h3>
-      <p class="card-desc">Informácie o športových nápojoch a ich výhodách.</p>
-    </div>
-    <div class="card-footer">
-      <span class="card-link">Otvoriť projekt
-        <svg viewBox="0 0 20 20" fill="currentColor" width="16" height="16">
-          <path fill-rule="evenodd" d="M5.22 14.78a.75.75 0 0 0 1.06 0l7.22-7.22v5.69a.75.75 0 0 0 1.5 0v-7.5a.75.75 0 0 0-.75-.75h-7.5a.75.75 0 0 0 0 1.5h5.69L5.22 13.72a.75.75 0 0 0 0 1.06z"/>
-        </svg>
-      </span>
-    </div>
-  </a>
+        <div class="cell"><div class="reveal">
+          <article class="glass card" style="--icon-color: #10b981;">
+            <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></div>
+            <span class="tag">Šport</span>
+            <h3 class="card-title">8šport</h3>
+            <p class="card-desc">Športový prehľad: živé skóre, tabuľky, detaily zápasov a správy.</p>
+            <div class="links card-footer">
+              <a class="link card-link" href="https://8sport.pages.dev" target="_blank" rel="noopener">Otvoriť ↗</a>
+              <button type="button" class="link more" aria-expanded="false" aria-controls="d-8sport">Detail <span aria-hidden="true">▾</span></button>
+            </div>
+            <div class="details" id="d-8sport"><div>
+              <ul>
+                <li>Hokej, futbal, tenis, basketbal, hádzaná, volejbal aj Formula 1.</li>
+                <li>Detail zápasu s gólmi, trestami a štatistikami.</li>
+                <li>Obľúbené tímy s upozorneniami a kalendárom.</li>
+                <li>Funguje na mobile aj na televízore s diaľkovým ovládačom.</li>
+              </ul>
+            </div></div>
+          </article>
+        </div></div>
 
-  <!-- BETSTATS -->
-  <a href="https://betstats8.pages.dev" target="_blank" class="card">
-    <div class="card-icon" style="--icon-color: #3b82f6; --icon-bg: #eff6ff;">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M3 3v18h18"/>
-        <path d="M8 16V9"/>
-        <path d="M13 16V5"/>
-        <path d="M18 16v-4"/>
-      </svg>
-    </div>
-    <div class="card-body">
-      <h3 class="card-title">Betstats</h3>
-      <p class="card-desc">Športové štatistiky, analýzy a porovnávanie dát.</p>
-    </div>
-    <div class="card-footer">
-      <span class="card-link">Otvoriť projekt
-        <svg viewBox="0 0 20 20" fill="currentColor" width="16" height="16">
-          <path fill-rule="evenodd" d="M5.22 14.78a.75.75 0 0 0 1.06 0l7.22-7.22v5.69a.75.75 0 0 0 1.5 0v-7.5a.75.75 0 0 0 0 1.5h5.69L5.22 13.72a.75.75 0 0 0 0 1.06z"/>
-        </svg>
-      </span>
-    </div>
-  </a>
+        <div class="cell"><div class="reveal">
+          <article class="glass card" style="--icon-color: #3b82f6;">
+            <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M8 16V9M13 16V5M18 16v-4"/></svg></div>
+            <span class="tag">Štatistiky</span>
+            <h3 class="card-title">Betstats</h3>
+            <p class="card-desc">Športové štatistiky, analýzy a porovnávanie dát.</p>
+            <div class="links card-footer">
+              <a class="link card-link" href="https://betstats8.pages.dev" target="_blank" rel="noopener">Otvoriť ↗</a>
+              <button type="button" class="link more" aria-expanded="false" aria-controls="d-betstats">Detail <span aria-hidden="true">▾</span></button>
+            </div>
+            <div class="details" id="d-betstats"><div>
+              <ul>
+                <li>Odhad pravdepodobnosti výhry v hokeji (slovenská extraliga a NHL).</li>
+                <li>Model zohľadňuje domáce prostredie, brankára, absencie, formu a únavu.</li>
+                <li>Porovnanie odhadu modelu s kurzami stávkových kancelárií.</li>
+                <li>Súkromný nástroj – vyžaduje prihlásenie.</li>
+              </ul>
+            </div></div>
+          </article>
+        </div></div>
 
-  <!-- KDE LACNEJSIE -->
-
-        <!-- KDE LACNEJSIE -->
-        <a href="https://porovnajto.pages.dev" target="_blank" class="card" data-status="soon">
-          <div class="card-icon" style="--icon-color: #f59e0b; --icon-bg: #fffbeb;">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/>
-              <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>
-            </svg>
-          </div>
-          <div class="card-body">
+        <div class="cell"><div class="reveal">
+          <article class="glass card" style="--icon-color: #f59e0b;" data-status="soon">
+            <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg></div>
+            <span class="tag">Porovnávač cien</span>
             <h3 class="card-title">Kde Lacnejšie</h3>
             <p class="card-desc">Porovnajte ceny a nájdite najlepšiu ponuku.</p>
-          </div>
-          <div class="card-footer">
-            <span class="card-link">Otvoriť projekt
-              <svg viewBox="0 0 20 20" fill="currentColor" width="16" height="16">
-                <path fill-rule="evenodd" d="M5.22 14.78a.75.75 0 0 0 1.06 0l7.22-7.22v5.69a.75.75 0 0 0 1.5 0v-7.5a.75.75 0 0 0-.75-.75h-7.5a.75.75 0 0 0 0 1.5h5.69L5.22 13.72a.75.75 0 0 0 0 1.06z"/>
-              </svg>
-            </span>
-          </div>
-        </a>
+            <div class="links card-footer">
+              <a class="link card-link" href="https://porovnajto.pages.dev" target="_blank" rel="noopener">Otvoriť ↗</a>
+              <button type="button" class="link more" aria-expanded="false" aria-controls="d-kde-lacnejsie">Detail <span aria-hidden="true">▾</span></button>
+            </div>
+            <div class="details" id="d-kde-lacnejsie"><div>
+              <ul>
+                <li>Porovnávanie cien potravín a drogérie v slovenských reťazcoch.</li>
+                <li>Pomáha, aby si pri nákupe nepreplácal.</li>
+              </ul>
+            </div></div>
+          </article>
+        </div></div>
 
-        <!-- HEX-PULSE -->
-        <a href="https://hexpulse.pages.dev" target="_blank" class="card">
-          <div class="card-icon" style="--icon-color: #ec4899; --icon-bg: #fdf2f8;">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-              <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
-            </svg>
-          </div>
-          <div class="card-body">
+        <div class="cell"><div class="reveal">
+          <article class="glass card" style="--icon-color: #ec4899;">
+            <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div>
+            <span class="tag">Bezpečnosť</span>
             <h3 class="card-title">Hex‑Pulse</h3>
-            <p class="card-desc">Sledovanie a analýza dát v reálnom čase.</p>
-          </div>
-          <div class="card-footer">
-            <span class="card-link">Otvoriť projekt
-              <svg viewBox="0 0 20 20" fill="currentColor" width="16" height="16">
-                <path fill-rule="evenodd" d="M5.22 14.78a.75.75 0 0 0 1.06 0l7.22-7.22v5.69a.75.75 0 0 0 1.5 0v-7.5a.75.75 0 0 0-.75-.75h-7.5a.75.75 0 0 0 0 1.5h5.69L5.22 13.72a.75.75 0 0 0 0 1.06z"/>
-              </svg>
-            </span>
-          </div>
-        </a>
+            <p class="card-desc">Zabezpečený systém na správu hesiel, dokumentov a prístupov.</p>
+            <div class="links card-footer">
+              <a class="link card-link" href="https://hexpulse.pages.dev" target="_blank" rel="noopener">Otvoriť ↗</a>
+              <button type="button" class="link more" aria-expanded="false" aria-controls="d-hex-pulse">Detail <span aria-hidden="true">▾</span></button>
+            </div>
+            <div class="details" id="d-hex-pulse"><div>
+              <ul>
+                <li>Šifrovanie AES‑256‑GCM, vstup cez TOTP kódy z telefónu.</li>
+                <li>Shamirovo zdieľanie tajomstva chráni databázu a koreňový kľúč.</li>
+                <li>Role Admin, Manager a User, auditný denník s hashmi.</li>
+                <li>Funguje offline. Program pre Windows s iOS sprievodcom.</li>
+              </ul>
+            </div></div>
+          </article>
+        </div></div>
 
-        <!-- FILMY -->
-        <a href="https://filmosu.pages.dev" target="_blank" class="card">
-          <div class="card-icon" style="--icon-color: #8b5cf6; --icon-bg: #f5f3ff;">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-              <rect x="2" y="3" width="20" height="18" rx="2"/>
-              <path d="M7 3v18M17 3v18M2 9h5M2 15h5M17 9h5M17 15h5"/>
-            </svg>
-          </div>
-          <div class="card-body">
+        <div class="cell"><div class="reveal">
+          <article class="glass card" style="--icon-color: #8b5cf6;">
+            <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="18" rx="2"/><path d="M7 3v18M17 3v18M2 9h5M2 15h5M17 9h5M17 15h5"/></svg></div>
+            <span class="tag">Video hosting</span>
             <h3 class="card-title">Filmy</h3>
             <p class="card-desc">Video hosting bez reklám, zoznam odkazov a prihlásenie.</p>
-          </div>
-          <div class="card-footer">
-            <span class="card-link">Otvoriť projekt
-              <svg viewBox="0 0 20 20" fill="currentColor" width="16" height="16">
-                <path fill-rule="evenodd" d="M5.22 14.78a.75.75 0 0 0 1.06 0l7.22-7.22v5.69a.75.75 0 0 0 1.5 0v-7.5a.75.75 0 0 0-.75-.75h-7.5a.75.75 0 0 0 0 1.5h5.69L5.22 13.72a.75.75 0 0 0 0 1.06z"/>
-              </svg>
-            </span>
-          </div>
-        </a>
+            <div class="links card-footer">
+              <a class="link card-link" href="https://filmosu.pages.dev" target="_blank" rel="noopener">Otvoriť ↗</a>
+              <button type="button" class="link more" aria-expanded="false" aria-controls="d-filmy">Detail <span aria-hidden="true">▾</span></button>
+            </div>
+            <div class="details" id="d-filmy"><div>
+              <ul>
+                <li>Prehrávač odkazov z YouTube, Vimeo a Archive.org.</li>
+                <li>Nahrávanie videí a ukladanie odkazov pre prihlásených.</li>
+                <li>Obľúbené, „Pozrieť neskôr“ a pokračovanie v pozeraní.</li>
+                <li>Žánre, filtre, tmavá aj svetlá téma.</li>
+              </ul>
+            </div></div>
+          </article>
+        </div></div>
 
-        <!-- FINSTATS -->
-        <a href="https://statsfin.pages.dev/" target="_blank" class="card">
-          <div class="card-icon" style="--icon-color: #14b8a6; --icon-bg: #f0fdfa;">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-              <rect x="4" y="12" width="4" height="8" rx="1"/><rect x="10" y="7" width="4" height="13" rx="1"/><rect x="16" y="3" width="4" height="17" rx="1"/>
-            </svg>
-          </div>
-          <div class="card-body">
+        <div class="cell"><div class="reveal">
+          <article class="glass card" style="--icon-color: #14b8a6;">
+            <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="12" width="4" height="8" rx="1"/><rect x="10" y="7" width="4" height="13" rx="1"/><rect x="16" y="3" width="4" height="17" rx="1"/></svg></div>
+            <span class="tag">Finančné údaje</span>
             <h3 class="card-title">FinStats</h3>
             <p class="card-desc">Finančné údaje a skóre firiem podľa IČO, portfólio a kataster.</p>
-          </div>
-          <div class="card-footer">
-            <span class="card-link">Otvoriť projekt
-              <svg viewBox="0 0 20 20" fill="currentColor" width="16" height="16">
-                <path fill-rule="evenodd" d="M5.22 14.78a.75.75 0 0 0 1.06 0l7.22-7.22v5.69a.75.75 0 0 0 1.5 0v-7.5a.75.75 0 0 0-.75-.75h-7.5a.75.75 0 0 0 0 1.5h5.69L5.22 13.72a.75.75 0 0 0 0 1.06z"/>
-              </svg>
-            </span>
-          </div>
-        </a>
+            <div class="links card-footer">
+              <a class="link card-link" href="https://statsfin.pages.dev/" target="_blank" rel="noopener">Otvoriť ↗</a>
+              <button type="button" class="link more" aria-expanded="false" aria-controls="d-finstats">Detail <span aria-hidden="true">▾</span></button>
+            </div>
+            <div class="details" id="d-finstats"><div>
+              <ul>
+                <li>Údaje z RPO, Registra účtovných závierok (SK) a ARES (CZ).</li>
+                <li>Orientačné skóre spoločnosti a grafy vývoja.</li>
+                <li>Vlastné portfólio sledovaných firiem a mapa katastra.</li>
+                <li>Slovenské aj české rozhranie.</li>
+              </ul>
+            </div></div>
+          </article>
+        </div></div>
 
-        <!-- TITULKY -->
-        <a href="https://titulkys.pages.dev/" target="_blank" class="card">
-          <div class="card-icon" style="--icon-color: #22c55e; --icon-bg: #f0fdf4;">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-              <rect x="2" y="5" width="20" height="14" rx="2"/>
-              <path d="M6 12h5M13 12h5M6 15.5h8"/>
-            </svg>
-          </div>
-          <div class="card-body">
+        <div class="cell"><div class="reveal">
+          <article class="glass card" style="--icon-color: #22c55e;">
+            <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M6 12h5M13 12h5M6 15.5h8"/></svg></div>
+            <span class="tag">Čítačka titulkov</span>
             <h3 class="card-title">Titulky z TV</h3>
             <p class="card-desc">Čítačka titulkov z televízie cez kameru telefónu.</p>
-          </div>
-          <div class="card-footer">
-            <span class="card-link">Otvoriť projekt
-              <svg viewBox="0 0 20 20" fill="currentColor" width="16" height="16">
-                <path fill-rule="evenodd" d="M5.22 14.78a.75.75 0 0 0 1.06 0l7.22-7.22v5.69a.75.75 0 0 0 1.5 0v-7.5a.75.75 0 0 0-.75-.75h-7.5a.75.75 0 0 0 0 1.5h5.69L5.22 13.72a.75.75 0 0 0 0 1.06z"/>
-              </svg>
-            </span>
-          </div>
-        </a>
+            <div class="links card-footer">
+              <a class="link card-link" href="https://titulkys.pages.dev/" target="_blank" rel="noopener">Otvoriť ↗</a>
+              <button type="button" class="link more" aria-expanded="false" aria-controls="d-titulky">Detail <span aria-hidden="true">▾</span></button>
+            </div>
+            <div class="details" id="d-titulky"><div>
+              <ul>
+                <li>Rozpoznávanie textu (OCR) priamo v prehliadači.</li>
+                <li>Výber oblasti na obraze, kde sa titulky zobrazujú.</li>
+                <li>Nastaviteľná veľkosť písma a možnosť prekladu.</li>
+              </ul>
+            </div></div>
+          </article>
+        </div></div>
 
-        <!-- JUTUBE -->
-        <div class="card">
-          <div class="card-icon" style="--icon-color: #ef4444; --icon-bg: #fef2f2;">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M22.54 6.42a2.78 2.78 0 0 0-1.95-1.96C18.88 4 12 4 12 4s-6.88 0-8.59.46A2.78 2.78 0 0 0 1.46 6.42 29 29 0 0 0 1 12a29 29 0 0 0 .46 5.58 2.78 2.78 0 0 0 1.95 1.96C5.12 20 12 20 12 20s6.88 0 8.59-.46a2.78 2.78 0 0 0 1.95-1.96A29 29 0 0 0 23 12a29 29 0 0 0-.46-5.58z"/>
-              <polygon points="9.75 15.02 15.5 12 9.75 8.98 9.75 15.02" fill="currentColor" stroke="none"/>
-            </svg>
-          </div>
-          <div class="card-body">
+        <div class="cell" id="jutube"><div class="reveal">
+          <article class="glass card" style="--icon-color: #ef4444;">
+            <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="5"/><path d="M10 9l5 3-5 3z" fill="currentColor"/></svg></div>
+            <span class="tag">Userscript do prehliadača</span>
             <h3 class="card-title">Jutube</h3>
             <p class="card-desc">Videá, hudba a obsah na jednom mieste.</p>
-          </div>
-          <div class="card-footer card-footer-split">
-            <a class="card-link" href="https://www.youtube.com/robots.txt#" target="_blank">Otvoriť projekt
-              <svg viewBox="0 0 20 20" fill="currentColor" width="16" height="16">
-                <path fill-rule="evenodd" d="M5.22 14.78a.75.75 0 0 0 1.06 0l7.22-7.22v5.69a.75.75 0 0 0 1.5 0v-7.5a.75.75 0 0 0-.75-.75h-7.5a.75.75 0 0 0 0 1.5h5.69L5.22 13.72a.75.75 0 0 0 0 1.06z"/>
-              </svg>
-            </a>
-            <a class="card-link" href="https://jutube8.pages.dev/" target="_blank" rel="noopener">Jutube pre TV
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16">
-                <rect x="2" y="5" width="20" height="13" rx="2"/><path d="M8 21h8M12 18v3"/>
-              </svg>
-            </a>
-            <button type="button" class="card-link card-toggle" aria-expanded="false" aria-controls="jutube-install">Ako nainštalovať?
-              <svg class="chevron" viewBox="0 0 20 20" fill="currentColor" width="16" height="16">
-                <path fill-rule="evenodd" d="M5.22 7.22a.75.75 0 0 1 1.06 0L10 10.94l3.72-3.72a.75.75 0 1 1 1.06 1.06l-4.25 4.25a.75.75 0 0 1-1.06 0L5.22 8.28a.75.75 0 0 1 0-1.06z"/>
-              </svg>
-            </button>
-          </div>
-          <div class="card-details" id="jutube-install">
-            <div class="card-details-inner">
-              <ol class="install-steps">
-                <li>Nainštaluj do prehliadača<strong>Tampermonkey</strong> (alebo Violentmonkey).</li>
-                <li>Stiahni súbor <strong>jutube.user.js</strong> tlačidlom nižšie.</li>
-                <li>Otvor stiahnutý súbor v prehliadači (alebo ho presuň do okna prehliadača) a klikni na <strong>Inštalovať</strong>.</li>
+            <div class="links card-footer">
+              <a class="link card-link" href="https://www.youtube.com/robots.txt#" target="_blank" rel="noopener">Otvoriť ↗</a>
+              <a class="link card-link" href="https://jutube8.pages.dev/" target="_blank" rel="noopener">Pre TV ↗</a>
+              <button type="button" class="link more" aria-expanded="false" aria-controls="d-jutube">Inštalácia <span aria-hidden="true">▾</span></button>
+            </div>
+            <div class="details" id="d-jutube"><div>
+              <ol>
+                <li>Nainštaluj do prehliadača <strong>Tampermonkey</strong> (alebo Violentmonkey).</li>
+                <li>Stiahni súbor <strong>jutube.user.js</strong> – odkaz ti pošleme e‑mailom.</li>
+                <li>Otvor stiahnutý súbor v prehliadači a klikni na <strong>Inštalovať</strong>.</li>
                 <li>Otvor <strong>youtube.com/robots.txt</strong> – tam sa Jutube spustí.</li>
               </ol>
-             
-<div class="download-form">
-  <input
-    type="email"
-    id="jutube-email"
-    placeholder="Zadaj svoj e-mail"
-    required
-  >
+            <div class="download-form">
+              <input type="email" id="jutube-email" placeholder="Zadaj svoj e-mail" autocomplete="email" required>
+              <label><input type="checkbox" id="jutube-privacy"> Súhlasím so spracovaním e-mailu na evidenciu stiahnutia.</label>
+              <button type="button" class="btn primary" onclick="downloadJutube()">Poslať odkaz na stiahnutie</button>
+              <p id="download-message" role="status"></p>
+            </div>
+            </div></div>
+          </article>
+        </div></div>
 
-  <label>
-    <input type="checkbox" id="jutube-privacy">
-    Súhlasím so spracovaním e-mailu na evidenciu stiahnutia.
-  </label>
+        <div class="cell"><div class="reveal">
+          <article class="glass card" style="--icon-color: #f97316;">
+            <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg></div>
+            <span class="tag">Letecký poradca</span>
+            <h3 class="card-title">Ignition Plane</h3>
+            <p class="card-desc">Letecký poradca pre pilotov a leteckých nadšencov.</p>
+            <div class="links card-footer">
+              <a class="link card-link" href="https://ignition8.pages.dev/" target="_blank" rel="noopener">Otvoriť ↗</a>
+              <button type="button" class="link more" aria-expanded="false" aria-controls="d-ignition-plane">Detail <span aria-hidden="true">▾</span></button>
+            </div>
+            <div class="details" id="d-ignition-plane"><div>
+              <ul>
+                <li>Pomocník k simulátoru Microsoft Flight Simulator 2024.</li>
+                <li>Krokové postupy od cold &amp; dark až po vypnutie lietadla.</li>
+                <li>Airbus A320neo a A350, Boeing 737, 747, 787 a 777.</li>
+                <li>Len na simuláciu, nie na reálne letectvo.</li>
+              </ul>
+            </div></div>
+          </article>
+        </div></div>
 
-  <button
-    type="button"
-    class="download-btn"
-    onclick="downloadJutube()"
-  >
-    Poslať odkaz na stiahnutie
-  </button>
+        <div class="cell"><div class="reveal">
+          <article class="glass card" style="--icon-color: #06b6d4;">
+            <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg></div>
+            <span class="tag">Počasie</span>
+            <h3 class="card-title">Cloudy</h3>
+            <p class="card-desc">Synoptická predpoveď počasia s teplotami a izobarami v reálnom čase.</p>
+            <div class="links card-footer">
+              <a class="link card-link" href="https://cloudy8.pages.dev/#m=icon_eu&amp;r=latest&amp;l=temperature&amp;lv=sfc&amp;o=isobars&amp;v=19.60,48.70,5.40" target="_blank" rel="noopener">Otvoriť ↗</a>
+              <button type="button" class="link more" aria-expanded="false" aria-controls="d-cloudy">Detail <span aria-hidden="true">▾</span></button>
+            </div>
+            <div class="details" id="d-cloudy"><div>
+              <ul>
+                <li>Mapy teploty, tlaku, vetra, zrážok a oblačnosti pre Európu.</li>
+                <li>Modely ICON‑EU, ECMWF, GFS a detailný ALADIN pre Slovensko.</li>
+                <li>Meteogram, Skew‑T a porovnanie modelov po kliknutí na miesto.</li>
+                <li>Merania z letísk a staníc (METAR, SYNOP).</li>
+              </ul>
+            </div></div>
+          </article>
+        </div></div>
+      </div>
+    </div>
+  </section>
 
-  <p id="download-message"></p>
-</div>
+  <section class="divider" data-scene aria-label="Predel">
+    <p class="quote" data-depth=".35">Od nápadu po hotovú aplikáciu.</p>
+    <svg class="layer range r2" data-ridge="5" data-depth=".18" aria-hidden="true"></svg>
+    <svg class="layer range r3" data-ridge="6" data-depth=".08" aria-hidden="true"></svg>
+    <svg class="layer range r4" data-ridge="4" aria-hidden="true"></svg>
+  </section>
 
-<script>
-async function downloadJutube() {
+  <section class="band" id="kontakt" data-scene>
+    <div class="giant" data-x="-.3" aria-hidden="true">KONTAKT · KONTAKT</div>
+    <div class="glow" style="--c:#8b5cf6;bottom:0;right:-10%" data-depth="-.2" aria-hidden="true"></div>
+    <div class="shape" style="--c:#22c55e;--s:60px;top:14%;right:8%;border-radius:50%" data-depth="-.4" aria-hidden="true"></div>
+
+    <div class="wrap">
+      <div class="contact" style="margin-top:3rem">
+        <div class="glass reveal">
+          <p class="kicker">Ozvi sa</p>
+          <h2>Kontakt</h2>
+          <p>Chceš vedieť viac o niektorom z projektov? Vyplň formulár a správa mi príde na e‑mail.</p>
+        </div>
+        <form class="glass reveal" id="contact-form" novalidate>
+          <input type="hidden" name="access_key" value="a6ec486e-5a79-43e6-9452-b9ced9981c2b">
+          <input type="hidden" name="from_name" value="molej.dev kontaktný formulár">
+          <input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off">
+          <label for="f-subject">Nadpis</label>
+          <input type="text" id="f-subject" name="subject" required maxlength="150">
+          <label for="f-email">Váš mail</label>
+          <input type="email" id="f-email" name="email" required maxlength="150" autocomplete="email">
+          <label for="f-message">Popis</label>
+          <textarea id="f-message" name="message" rows="5" required maxlength="3000"></textarea>
+          <button type="submit" class="btn primary">Odoslať</button>
+          <p class="status" id="status" role="status" aria-live="polite"></p>
+        </form>
+      </div>
+    </div>
+  </section>
+</main>
+
+  <footer>
+    <div class="wrap">
+      <span>© 2026 molej.dev · by Olejník Matúš</span>
+      <span>Všetky práva vyhradené</span>
+    </div>
+  </footer>
+
+  <script>
+    // Jutube: pošle e-mailom odkaz na stiahnutie userscriptu
+    async function downloadJutube() {
   const email = document.getElementById("jutube-email").value.trim();
   const privacy = document.getElementById("jutube-privacy").checked;
   const message = document.getElementById("download-message");
@@ -349,172 +430,8 @@ async function downloadJutube() {
     message.textContent = "Chyba pri odosielaní. Skús znova.";
   }
 }
-</script>
-
-            </div>
-          </div>
-        </div>
-
-        <!-- Ignition -->
-        <a href="https://ignition8.pages.dev/" target="_blank" class="card">
-          <div class="card-icon" style="--icon-color: #f97316; --icon-bg: #fff7ed;">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>
-            </svg>
-          </div>
-          <div class="card-body">
-            <h3 class="card-title">Ignition Plane</h3>
-            <p class="card-desc">Letecký poradca pre pilotov a leteckých nadšencov.</p>
-          </div>
-          <div class="card-footer">
-            <span class="card-link">Otvoriť projekt
-              <svg viewBox="0 0 20 20" fill="currentColor" width="16" height="16">
-                <path fill-rule="evenodd" d="M5.22 14.78a.75.75 0 0 0 1.06 0l7.22-7.22v5.69a.75.75 0 0 0 1.5 0v-7.5a.75.75 0 0 0-.75-.75h-7.5a.75.75 0 0 0 0 1.5h5.69L5.22 13.72a.75.75 0 0 0 0 1.06z"/>
-              </svg>
-            </span>
-          </div>
-        </a>
-
-        <!-- Cloudy / Synoptik -->
-        <a href="https://cloudy8.pages.dev/#m=icon_eu&r=latest&l=temperature&lv=sfc&o=isobars&v=19.60,48.70,5.40" target="_blank" class="card">
-          <div class="card-icon" style="--icon-color: #06b6d4; --icon-bg: #ecfeff;">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/>
-            </svg>
-          </div>
-          <div class="card-body">
-            <h3 class="card-title">Cloudy</h3>
-            <p class="card-desc">Synoptická predpoveď počasia s teplotami a izobarami v reálnom čase.</p>
-          </div>
-          <div class="card-footer">
-            <span class="card-link">Otvoriť projekt
-              <svg viewBox="0 0 20 20" fill="currentColor" width="16" height="16">
-                <path fill-rule="evenodd" d="M5.22 14.78a.75.75 0 0 0 1.06 0l7.22-7.22v5.69a.75.75 0 0 0 1.5 0v-7.5a.75.75 0 0 0-.75-.75h-7.5a.75.75 0 0 0 0 1.5h5.69L5.22 13.72a.75.75 0 0 0 0 1.06z"/>
-              </svg>
-            </span>
-          </div>
-        </a>
-
-      </div>
-
-      <!-- Kontakt: dve bunky úplne dole -->
-      <div class="contact-row" id="kontakt">
-        <div class="card contact-cell">
-          <div class="card-icon" style="--icon-color: #0ea5e9; --icon-bg: #f0f9ff;">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
-              <polyline points="22,6 12,13 2,6"/>
-            </svg>
-          </div>
-          <div class="card-body">
-            <h3 class="card-title">Kontakt</h3>
-            <p class="card-desc">Kontaktujte ma pre viac informácií o projektoch. Vyplňte formulár a správa mi príde na e-mail.</p>
-          </div>
-        </div>
-        <div class="card contact-cell">
-          <form class="contact-form" id="contact-form" novalidate>
-                <input type="hidden" name="access_key" value="a6ec486e-5a79-43e6-9452-b9ced9981c2b">
-                <input type="hidden" name="from_name" value="molej.dev kontaktný formulár">
-                <input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off">
-
-                <label for="cf-subject">Nadpis</label>
-                <input type="text" id="cf-subject" name="subject" required maxlength="150">
-
-                <label for="cf-email">Váš mail</label>
-                <input type="email" id="cf-email" name="email" required maxlength="150">
-
-                <label for="cf-message">Popis</label>
-                <textarea id="cf-message" name="message" rows="5" required maxlength="3000"></textarea>
-
-                <button type="submit" class="download-btn contact-submit">Odoslať</button>
-                <p class="form-status" id="contact-status" role="status" aria-live="polite"></p>
-              </form>
-        </div>
-      </div>
-    </div>
-  </main>
-
-  <!-- Footer -->
-  <footer>
-    <div class="container footer-inner">
-      <span>© 2026 molej.dev · by Olejník Matúš</span>
-      <span>Všetky práva vyhradené</span>
-    </div>
-  </footer>
-
-  <script>
-    // Jemné naklonenie odkazových kariet podľa polohy myši
-    var maxTilt = 6;
-    window.bindTilt = function (card) {
-      function tilt(e) {
-        var r = card.getBoundingClientRect();
-        var x = (e.clientX - r.left) / r.width - 0.5;
-        var y = (e.clientY - r.top) / r.height - 0.5;
-        card.style.setProperty('--ry', (x * 2 * maxTilt).toFixed(2) + 'deg');
-        card.style.setProperty('--rx', (-y * 2 * maxTilt).toFixed(2) + 'deg');
-      }
-      function reset() {
-        card.style.removeProperty('--rx');
-        card.style.removeProperty('--ry');
-      }
-      // Myš: sleduje pohyb. Dotyk: naklonenie len počas stlačenia (pri skrolovaní sa zruší).
-      card.addEventListener('pointermove', function (e) {
-        if (e.pointerType === 'mouse') tilt(e);
-      });
-      card.addEventListener('pointerdown', function (e) {
-        if (e.pointerType !== 'mouse') tilt(e);
-      });
-      ['pointerleave', 'pointerup', 'pointercancel'].forEach(function (ev) {
-        card.addEventListener(ev, reset);
-      });
-    };
-    document.querySelectorAll('a.card').forEach(window.bindTilt);
-
-    var projectCards = document.querySelectorAll('.cards-grid .card:not(#kontakt)').length;
-    document.getElementById('project-count').textContent = projectCards;
-
-    document.querySelectorAll('.card-toggle').forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        var open = btn.getAttribute('aria-expanded') === 'true';
-        btn.setAttribute('aria-expanded', String(!open));
-        document.getElementById(btn.getAttribute('aria-controls')).classList.toggle('open', !open);
-      });
-    });
-
-    var form = document.getElementById('contact-form');
-    var statusEl = document.getElementById('contact-status');
-    form.addEventListener('submit', function (e) {
-      e.preventDefault();
-      statusEl.className = 'form-status';
-      if (!form.checkValidity()) {
-        statusEl.textContent = 'Vyplňte prosím všetky polia správne.';
-        statusEl.classList.add('error');
-        return;
-      }
-      var btn = form.querySelector('.contact-submit');
-      btn.disabled = true;
-      statusEl.textContent = 'Odosielam…';
-      fetch('https://api.web3forms.com/submit', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-        body: JSON.stringify(Object.fromEntries(new FormData(form)))
-      })
-        .then(function (r) { return r.json(); })
-        .then(function (data) {
-          if (!data.success) throw new Error(data.message);
-          form.reset();
-          statusEl.textContent = 'Ďakujem, správa bola odoslaná.';
-          statusEl.classList.add('ok');
-        })
-        .catch(function () {
-          statusEl.textContent = 'Odoslanie sa nepodarilo. Skúste to prosím neskôr.';
-          statusEl.classList.add('error');
-        })
-        .then(function () { btn.disabled = false; });
-    });
   </script>
-
+  <script src="parallax.js"></script>
   <script src="sites.js"></script>
-
 </body>
 </html>

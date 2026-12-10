@@ -6,6 +6,20 @@
   var LABELS = { active: 'Aktívny', soon: 'Pripravuje sa', inactive: 'Neaktívny' };
   var ITEMS = '.cards-grid .card, .detail-list .detail';
 
+  // Štítok a popis pre projekty pridané cez admin. Popis vyplnený v admine má vždy prednosť.
+  var EXTRA = {
+    'Tvorba WEBu': ['Nástroj', 'Stavebnica webov z blokov s náhľadom a stiahnutím HTML a CSS.'],
+    'Orbita': ['Hra', 'Denná hra so zadaniami – čím zriedkavejšia odpoveď, tým hlbší ponor.'],
+    'Hernička': ['Hry pre deti', 'Mini hry pre najmenších.'],
+    'Dobrodruzstvo': ['Hra', 'Python dobrodružstvo: skákacia hra po lietajúcich ostrovoch s mincami a levelmi.'],
+    'SLOVOhra': ['Logická hra', 'Hlavolam, v ktorom sa pravidlá skladajú zo slov a dajú sa meniť. Dôjdi k vlajke alebo si vytvor vlastný level.'],
+    'Môj Obchod': ['Hra', 'Otvor si vlastný obchod: dopĺňaj regály, riaď tím, ceny a akcie a plň úlohy.'],
+    'Monument': ['Hlavolam', 'Optické ilúzie: otáčaj a posúvaj stavbu, až kým sa cesta spojí.'],
+    'HEX-PULSE DEMO': ['Ukážka', 'Vyskúšaj trezor HEX-Pulse s vymyslenými dátami – bez registrácie.'],
+    'Spiš-Drive': ['Hra', 'Jazda autom po Spišských Vlachoch a Krompachoch v 3D, na počítači aj mobile.'],
+    'Mesto-3D': ['3D nástroj', 'Vyber miesto na mape, vytvor 3D model mesta a ulož ho ako GLB, OBJ alebo STL.']
+  };
+
   // Texty od správcu sa vkladajú cez textContent, nikdy ako HTML.
   function el(tag, cls, text) {
     var node = document.createElement(tag);
@@ -23,13 +37,12 @@
 
   function setLook(item, site) {
     var box = item.querySelector('.card-icon');
-    if (site.color) {
-      [item, box].forEach(function (n) {
-        n.style.setProperty('--icon-color', site.color);
-        n.style.setProperty('--icon-bg', site.color + '22');
-      });
+    if (site.color) item.style.setProperty('--icon-color', site.color);
+    if (site.icon) {
+      box.replaceChildren(el('span', 'card-symbol', site.icon));
+      var mark = item.querySelector('.watermark');
+      if (mark) mark.remove();
     }
-    if (site.icon) box.replaceChildren(el('span', 'card-symbol', site.icon));
   }
 
   function setStatus(item, status) {
@@ -43,63 +56,61 @@
 
     if (status === 'inactive') {
       item.classList.add('is-inactive');
-      var links = Array.from(item.querySelectorAll('a'));
-      if (item.tagName === 'A') links.push(item);
-      links.forEach(function (a) {
+      item.querySelectorAll('a').forEach(function (a) {
         a.removeAttribute('href');
         a.setAttribute('aria-disabled', 'true');
       });
     }
   }
 
-  function blank(isCard) {
-    var item = el(isCard ? 'a' : 'article', isCard ? 'card' : 'detail');
+  function about(site) {
+    var extra = EXTRA[site.name] || [];
+    var isFile = /^\/p\//.test(site.url);
+    return {
+      tag: extra[0] || (isFile ? 'Mini projekt' : 'Web'),
+      desc: site.desc || extra[1] || (isFile ? 'Interaktívna stránka – otvor ju alebo si ju stiahni.' : 'Webový projekt – otvor ho a vyskúšaj.')
+    };
+  }
+
+  function iconBox() {
     var box = el('div', 'card-icon');
     box.innerHTML = ICON;
-    var body = el('div', isCard ? 'card-body' : '');
-    item.append(box, body);
-    return item;
+    return box;
   }
 
   function card(site) {
-    var a = link(blank(true), site.url);
-    a.querySelector('.card-body').append(el('h3', 'card-title', site.name), el('p', 'card-desc', site.desc));
-    var footer = el('div', 'card-footer');
-    footer.append(el('span', 'card-link', 'Otvoriť projekt ↗'));
-    a.append(footer);
-    return a;
+    var info = about(site);
+    var article = el('article', 'glass card');
+    var footer = el('div', 'links card-footer');
+    footer.append(link(el('a', 'link card-link', 'Otvoriť ↗'), site.url));
+    article.append(iconBox(), el('span', 'tag', info.tag), el('h3', 'card-title', site.name), el('p', 'card-desc', info.desc), footer);
+
+    var cell = el('div', 'cell');
+    var reveal = el('div', 'reveal');
+    reveal.append(article);
+    cell.append(reveal);
+    return { outer: cell, item: article };
   }
 
   function detail(site) {
-    var article = blank(false);
+    var info = about(site);
+    var article = el('article', 'glass detail reveal');
+    var body = el('div');
     var links = el('div', 'detail-links');
-    links.append(link(el('a', 'card-link', 'Otvoriť projekt →'), site.url));
-    article.lastChild.append(el('h3', '', site.name), el('p', '', site.desc), links);
-    return article;
+    links.append(link(el('a', 'link card-link', 'Otvoriť projekt →'), site.url));
+    body.append(el('h3', '', site.name), el('span', 'detail-tag', info.tag), el('p', '', info.desc), links);
+    article.append(iconBox(), body);
+    return { outer: article, item: article };
   }
 
-  // Nahraná HTML stránka dostane dve voľby: otvoriť alebo stiahnuť. Vráti (prípadne nový) prvok.
+  // Nahraná HTML stránka dostane dve voľby: otvoriť alebo stiahnuť.
   function fileActions(item, url) {
-    if (!/^\/p\//.test(url || '')) return item;
-    var open = link(el('a', 'card-link', 'Otvoriť ↗'), url);
-    var save = el('a', 'card-link', 'Stiahnuť ↓');
+    if (!/^\/p\//.test(url || '')) return;
+    var first = item.querySelector('a.card-link');
+    if (!first) return;
+    var save = el('a', 'link card-link', 'Stiahnuť ↓');
     save.href = url + '?download';
-
-    if (item.tagName !== 'A') {
-      var first = item.querySelector('a.card-link');
-      if (first) first.replaceWith(open, save);
-      return item;
-    }
-    // Karta, ktorá je celá odkazom, nemôže obsahovať ďalšie odkazy.
-    var box = el('div', item.className);
-    box.style.cssText = item.style.cssText;
-    Object.assign(box.dataset, item.dataset);
-    box.append.apply(box, item.childNodes);
-    var footer = box.querySelector('.card-footer');
-    footer.classList.add('card-footer-split');
-    footer.replaceChildren(open, save);
-    if (item.parentNode) item.replaceWith(box);
-    return box;
+    first.replaceWith(link(el('a', 'link card-link', 'Otvoriť ↗'), url), save);
   }
 
   // Zmeny pôvodnej stránky z HTML. Dlhý popis v „O mne“ ostáva pôvodný.
@@ -108,7 +119,7 @@
     var desc = item.querySelector('.card-desc');
     if (changes.desc && desc) desc.textContent = changes.desc;
     if (changes.url) {
-      var a = item.tagName === 'A' ? item : item.querySelector('a.card-link');
+      var a = item.querySelector('a.card-link');
       if (a) a.href = changes.url;
     }
     setLook(item, changes);
@@ -121,28 +132,26 @@
 
     document.querySelectorAll(ITEMS).forEach(function (item) {
       var name = item.querySelector('h3').textContent.trim();
-      if (data.hidden.indexOf(name) !== -1) return item.remove();
+      if (data.hidden.indexOf(name) !== -1) return (item.closest('.cell') || item).remove();
       var changes = edits[name] || {};
       edit(item, changes);
-      item = fileActions(item, changes.url);
+      fileActions(item, changes.url);
       setStatus(item, changes.status || item.dataset.status);
     });
 
     data.added.forEach(function (site) {
       [[grid, card], [list, detail]].forEach(function (pair) {
         if (!pair[0]) return;
-        var item = pair[1](site);
-        item.style.cssText = '--icon-color: #7c3aed; --icon-bg: #f5f3ff;';
-        setLook(item, site);
-        item = fileActions(item, site.url);
-        pair[0].append(item);
-        setStatus(item, site.status);
-        if (item.tagName === 'A' && window.bindTilt) window.bindTilt(item);
+        var made = pair[1](site);
+        made.item.style.setProperty('--icon-color', '#7c3aed');
+        setLook(made.item, site);
+        fileActions(made.item, site.url);
+        pair[0].append(made.outer);
+        setStatus(made.item, site.status);
       });
     });
 
-    var count = document.getElementById('project-count');
-    if (count) count.textContent = document.querySelectorAll('.cards-grid .card').length;
+    if (window.portalRefresh) window.portalRefresh();
   }
 
   fetch('/api/sites')

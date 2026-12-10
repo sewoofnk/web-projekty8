@@ -10,7 +10,7 @@
   function applyTheme(t) {
     root.setAttribute('data-theme', t);
     var meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', t === 'light' ? '#f6f6fb' : '#0f0f13');
+    if (meta) meta.setAttribute('content', t === 'light' ? '#f5f3fc' : '#0b0a1a');
   }
 
   var mq = window.matchMedia('(prefers-color-scheme: light)');
