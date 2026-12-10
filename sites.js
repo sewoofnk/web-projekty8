@@ -127,6 +127,16 @@
       .forEach(function (node) { box.append(node); });
   }
 
+  // Panel vo výbere projektov sleduje zmeny z adminu: skrytý či neaktívny projekt z výberu zmizne.
+  function showcase(name, hidden, changes, status) {
+    var panel = document.querySelector('.show[data-project="' + name + '"]');
+    if (!panel) return;
+    if (hidden || status === 'inactive') return panel.remove();
+    if (changes.url) panel.querySelector('a').href = changes.url;
+    if (changes.name) panel.querySelector('b').textContent = changes.name;
+    if (changes.color) panel.style.setProperty('--c', changes.color);
+  }
+
   function apply(data) {
     var grid = document.querySelector('.cards-grid');
     var list = document.querySelector('.detail-list');
@@ -135,8 +145,10 @@
     document.querySelectorAll(ITEMS).forEach(function (item) {
       var name = item.querySelector('h3').textContent.trim();
       item.dataset.key = name;
-      if (data.hidden.indexOf(name) !== -1) return (item.closest('.cell') || item).remove();
       var changes = edits[name] || {};
+      var hidden = data.hidden.indexOf(name) !== -1;
+      showcase(name, hidden, changes, changes.status || item.dataset.status);
+      if (hidden) return (item.closest('.cell') || item).remove();
       edit(item, changes);
       setStatus(item, changes.status || item.dataset.status);
     });
@@ -155,6 +167,9 @@
 
     sort(grid, data.order);
     sort(list, data.order);
+    sort(document.querySelector('.show-track'), data.order);
+    var picks = document.querySelector('.showcase');
+    if (picks && !picks.querySelector('.show')) picks.remove();
 
     if (window.portalRefresh) window.portalRefresh();
   }

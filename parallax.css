@@ -124,9 +124,8 @@ h2{font-size:clamp(2rem,5.5vw,3.4rem);font-weight:800;letter-spacing:-.04em;line
 .details .btn{margin-top:1rem;padding:.55rem 1rem;font-size:.82rem}
 
 /* ---------- Predel ---------- */
-.divider{position:relative;height:clamp(320px,60vh,520px);overflow:hidden;display:grid;place-items:center;text-align:center;
-  background:linear-gradient(180deg,var(--sky-1),var(--sky-3) 70%,var(--sky-4));
-  -webkit-mask-image:linear-gradient(180deg,transparent,#000 18%);mask-image:linear-gradient(180deg,transparent,#000 18%)}
+.divider{will-change:clip-path;position:relative;height:clamp(320px,60vh,520px);overflow:hidden;display:grid;place-items:center;text-align:center;
+  background:linear-gradient(180deg,var(--sky-1),var(--sky-3) 70%,var(--sky-4))}
 .divider .range{height:55%}
 .divider .range.r3{height:38%}
 .divider .range.r4{height:24%}
@@ -202,3 +201,101 @@ a[aria-disabled="true"]{pointer-events:none;opacity:.5}
 .detail .card-link{--c:var(--icon-color,#7c3aed)}
 .center{text-align:center;margin-top:3rem}
 @media (max-width:640px){.detail{grid-template-columns:minmax(0,1fr);gap:1rem}}
+
+/* ================================================
+   Animácie riadené skrolovaním
+   ================================================ */
+header.solid{background:color-mix(in srgb,var(--bg) 66%,transparent);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px)}
+.scrub{will-change:transform,opacity;transform-origin:50% 100%}
+h2{background:linear-gradient(100deg,var(--text) 40%,var(--accent) 50%,var(--text) 60%) 100% 0/250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;padding-bottom:.08em}
+.reveal.in h2,h2.in{animation:sheen 1.8s ease .2s both}
+@keyframes sheen{from{background-position:100% 0}to{background-position:0 0}}
+
+/* Pripnutý úvod */
+.intro{position:relative}
+.pin .intro{height:260vh}
+.pin .intro .hero{position:sticky;top:0;min-height:560px}
+.pin .intro .hero-content{will-change:transform,opacity;transform-origin:50% 35%}
+.hero-second{display:none;position:absolute;inset:0;align-items:flex-start;justify-content:center;text-align:center;padding:24svh 1.2rem 0;pointer-events:none;opacity:0;z-index:2}
+.pin .hero-second{display:flex}
+.hero-second p{font-size:clamp(2.4rem,8vw,6.5rem);font-weight:900;letter-spacing:-.05em;line-height:1.05;text-shadow:0 4px 40px color-mix(in srgb,var(--sky-1) 80%,transparent)}
+.hero-second em{font-style:normal;background:linear-gradient(90deg,#8b5cf6,#ec4899,#f59e0b,#8b5cf6) 0 0/300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;animation:flow 7s linear infinite}
+@keyframes flow{to{background-position:-300% 0}}
+
+/* Rozsvecovaný text */
+.statement{position:relative}
+.pin .statement{height:230vh}
+.statement-stick{display:flex;align-items:center;padding:clamp(5rem,12vw,9rem) 0}
+.pin .statement-stick{position:sticky;top:0;height:100vh;height:100svh;padding:0}
+.statement p{max-width:1000px;font-size:clamp(1.7rem,4.6vw,3.6rem);font-weight:800;letter-spacing:-.035em;line-height:1.22}
+
+/* Vodorovný výber projektov */
+.showcase{position:relative}
+.show-stick{padding:4rem 0}
+.pin .show-stick{position:sticky;top:0;height:100vh;height:100svh;display:flex;flex-direction:column;justify-content:center;gap:clamp(.8rem,2.5vh,2rem);padding:64px 0 0;overflow:hidden;overflow:clip}
+.show-head{width:100%}
+.show-head h2{font-size:clamp(1.8rem,5vw,3.4rem)}
+.pin .show-head{opacity:var(--enter,1)}
+.show-view{overflow-x:auto;scroll-snap-type:x mandatory;padding:1rem 0}
+.pin .show-view{overflow:visible;padding:0}
+.show-track{display:flex;gap:clamp(1rem,2.5vw,2rem);width:max-content;padding:0 max(1.1rem,calc((100vw - 1180px) / 2 + 1.5rem))}
+.pin .show-track{will-change:transform}
+.show{--shift:0px;position:relative;overflow:hidden;flex:none;display:grid;grid-template-columns:1.15fr 1fr;align-items:center;width:min(980px,86vw);height:min(500px,64vh);height:min(500px,64svh);min-height:390px;border-radius:2rem;color:#fff;scroll-snap-align:center;transform-origin:50% 60%;
+  background:radial-gradient(120% 130% at 0% 0%,color-mix(in srgb,var(--c) 55%,#0d0b1f),#0d0b1f 70%);box-shadow:var(--shadow)}
+.art{width:100%;max-height:100%;padding:1rem;transform:translateX(var(--shift));fill:none;stroke-linecap:round;stroke-linejoin:round}
+.show-text{position:relative;padding:clamp(1.2rem,3vw,2.6rem)}
+.show .tag{color:color-mix(in srgb,var(--c) 45%,#fff)}
+.show h3{font-size:clamp(1.7rem,3.6vw,2.9rem);font-weight:900;letter-spacing:-.04em;line-height:1.08;margin:.5rem 0 .8rem}
+.show p{opacity:.8}
+.show .btn{margin-top:1.3rem}
+.show-bar{display:none;height:4px;border-radius:4px;background:var(--surface-2);overflow:hidden;max-width:260px;margin:0 auto}
+.pin .show-bar{display:block}
+.show-bar i{display:block;height:100%;background:linear-gradient(90deg,#8b5cf6,#ec4899);transform-origin:0 50%;transform:scaleX(.06)}
+
+/* Kresby v paneloch */
+.art .rings{stroke:#a5b4fc;stroke-width:1;opacity:.35}
+.art .sweep{fill:#818cf8;opacity:.28;transform-origin:200px 120px;animation:spin 4s linear infinite}
+.art .route{stroke:#c7d2fe;stroke-width:1.5;stroke-dasharray:4 8;opacity:.6;animation:dash 6s linear infinite}
+.art .plane{fill:#fff;offset-rotate:auto;animation:fly linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes dash{to{stroke-dashoffset:-120}}
+@keyframes fly{from{offset-distance:0%}to{offset-distance:100%}}
+.art .board{fill:rgba(255,255,255,.07);stroke:rgba(255,255,255,.18)}
+.art .live{fill:#f43f5e;animation:blink 1.4s ease-in-out infinite}
+.art text{fill:#fff;font-family:inherit;font-weight:900;text-anchor:middle}
+.art text.small{font-size:13px;letter-spacing:.15em;text-anchor:start}
+.art text.big{font-size:54px}
+.art text.mid{font-size:36px;opacity:.6}
+.art .team{stroke:#fff;stroke-width:3;stroke-dasharray:12 9;animation:turn 14s linear infinite;transform-box:fill-box;transform-origin:center}
+.art .team.a{fill:#10b981}.art .team.b{fill:#3b82f6;animation-direction:reverse}
+@keyframes turn{to{transform:rotate(360deg)}}
+@keyframes blink{50%{opacity:.2}}
+.art .timeline{stroke:rgba(255,255,255,.18);stroke-width:5}
+.art .timeline.on{stroke:#34d399;stroke-dasharray:244;animation:fill 6s ease-in-out infinite}
+@keyframes fill{from{stroke-dashoffset:244}to{stroke-dashoffset:0}}
+.art .iso path{stroke:#67e8f9;stroke-width:2;opacity:.4;stroke-dasharray:60 14;animation:dash 7s linear infinite;animation-delay:var(--d)}
+.art .sun{fill:#fbbf24;animation:glowing 3s ease-in-out infinite}
+.art .cloud{fill:#e0f2fe;animation:float 5s ease-in-out infinite}
+@keyframes float{50%{transform:translate(18px,-8px)}}
+@keyframes glowing{50%{filter:drop-shadow(0 0 18px #fbbf24)}}
+.art .hex{stroke:#f9a8d4;stroke-width:1.5;opacity:.18;animation:hex 2.8s ease-in-out infinite;animation-delay:var(--d)}
+@keyframes hex{50%{opacity:.8;fill:rgba(236,72,153,.25)}}
+.art .beat{stroke:#f472b6;stroke-width:3;stroke-dasharray:140 520;animation:beat 3.2s linear infinite}
+@keyframes beat{from{stroke-dashoffset:660}to{stroke-dashoffset:0}}
+.art .lock{stroke:#fff;stroke-width:5}
+.art .lock rect{fill:#831843}
+.art .axis{stroke:rgba(255,255,255,.25);stroke-width:2}
+.art .col{fill:#2dd4bf;opacity:.55;transform-box:fill-box;transform-origin:50% 100%;animation:grow 4.5s ease-in-out infinite alternate;animation-delay:var(--d)}
+@keyframes grow{from{transform:scaleY(.35)}to{transform:scaleY(1)}}
+.art .trend{stroke:#fff;stroke-width:4;stroke-dasharray:360;animation:draw 4.5s ease-in-out infinite alternate}
+@keyframes draw{from{stroke-dashoffset:360}to{stroke-dashoffset:0}}
+
+@media (max-width:760px){
+  .show{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;height:min(560px,68vh);height:min(560px,68svh);min-height:400px;border-radius:1.5rem}
+  .art{height:100%;min-height:0}
+  .show-text{padding:0 1.3rem 1.4rem}
+  .show h3{font-size:1.65rem;margin:.3rem 0 .5rem}
+  .show p{font-size:.9rem}
+  .show .btn{margin-top:.8rem;padding:.6rem 1.2rem}
+  .pin .intro{height:230vh}
+}

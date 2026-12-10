@@ -37,11 +37,12 @@
 
   <main id="top">
 
+    <div class="intro">
     <section class="hero" data-scene>
       <canvas class="layer" id="stars" data-speed=".6" aria-hidden="true"></canvas>
       <span class="shooting" aria-hidden="true"></span>
-      <div class="orb-pos" data-speed=".55" data-mouse="14" aria-hidden="true"><div class="orb"></div></div>
-      <svg class="layer range r1" data-ridge="1" data-speed=".42" data-mouse="8" aria-hidden="true"></svg>
+      <div class="orb-pos" data-speed=".55" data-mouse="14" data-drop=".34" aria-hidden="true"><div class="orb"></div></div>
+      <svg class="layer range r1" data-ridge="1" data-zoom=".16" data-drop=".02" data-speed=".42" data-mouse="8" aria-hidden="true"></svg>
       <div class="hero-content" id="hero-content">
         <p class="pill">Portfólio</p>
         <h1>M‑Projekty</h1>
@@ -51,11 +52,101 @@
           <a class="btn" href="#kontakt">Kontaktovať ma</a>
         </div>
       </div>
-      <svg class="layer range r2" data-ridge="2" data-speed=".26" data-mouse="16" aria-hidden="true"></svg>
+      <svg class="layer range r2" data-ridge="2" data-zoom=".4" data-drop=".08" data-speed=".26" data-mouse="16" aria-hidden="true"></svg>
+      <div class="hero-second" id="hero-second">
+        <p>Od nápadu<br>po hotovú <em>aplikáciu.</em></p>
+      </div>
       <div class="layer mist" data-speed=".2" data-mouse="28" aria-hidden="true"></div>
-      <svg class="layer range r3" data-ridge="3" data-speed=".12" data-mouse="26" aria-hidden="true"></svg>
-      <svg class="layer range r4" data-ridge="4" data-speed="0" aria-hidden="true"></svg>
+      <svg class="layer range r3" data-ridge="3" data-zoom=".9" data-drop=".16" data-speed=".12" data-mouse="26" aria-hidden="true"></svg>
+      <svg class="layer range r4" data-ridge="4" data-zoom="1.8" data-drop=".3" data-speed="0" aria-hidden="true"></svg>
       <span class="scroll-hint" aria-hidden="true"></span>
+    </section>
+    </div>
+
+    <section class="statement" aria-label="Úvodné slovo">
+      <div class="statement-stick"><p class="wrap" data-words>Letecké dáta, počasie, šport, financie, bezpečnosť aj hry. Každý projekt som postavil od prvého nápadu až po hotovú aplikáciu, ktorú si môžeš hneď otvoriť.</p></div>
+    </section>
+
+    <section class="showcase" aria-labelledby="show-title">
+      <div class="show-stick">
+        <div class="wrap show-head">
+          <p class="kicker">Výber</p>
+          <h2 id="show-title">Vybrané projekty</h2>
+        </div>
+        <div class="show-view">
+        <div class="show-track">
+          <article class="show" data-project="FlightRadar" data-key="FlightRadar" style="--c:#6366f1">
+            <svg class="art art-radar" viewBox="0 0 400 240" aria-hidden="true">
+            <g class="rings"><circle cx="200" cy="120" r="36"/><circle cx="200" cy="120" r="72"/><circle cx="200" cy="120" r="108"/><path d="M200 12v216M92 120h216"/></g>
+            <path class="sweep" d="M200 120L200 12A108 108 0 0 1 294 66z"/>
+            <path class="route" d="M30 190Q150 40 370 70"/><path class="route" d="M40 50Q220 220 370 170"/>
+            <g class="plane" style="offset-path:path('M30 190Q150 40 370 70');animation-duration:9s;animation-delay:-2s"><path d="M10 0L-6 -3-2 -11h-3l-8 9-6 1-1 4 1 4 6 1 8 9h3l-4-8z"/></g><g class="plane" style="offset-path:path('M40 50Q220 220 370 170');animation-duration:13s;animation-delay:-7s"><path d="M10 0L-6 -3-2 -11h-3l-8 9-6 1-1 4 1 4 6 1 8 9h3l-4-8z"/></g>
+            </svg>
+            <div class="show-text">
+              <span class="tag">Letecké dáta · <b>FlightRadar</b></span>
+              <h3>Obloha naživo.</h3>
+              <p>Lietadlá na mape v takmer reálnom čase, s detailom letu a letiskami.</p>
+              <a class="btn primary" href="https://flightradar8.pages.dev" target="_blank" rel="noopener">Otvoriť ↗</a>
+            </div>
+          </article>
+          <article class="show" data-project="8šport" data-key="8šport" style="--c:#10b981">
+            <svg class="art art-score" viewBox="0 0 400 240" aria-hidden="true">
+            <rect class="board" x="46" y="40" width="308" height="160" rx="22"/>
+            <circle class="live" cx="178" cy="68" r="5"/><text x="190" y="73" class="small">LIVE</text>
+            <circle class="team a" cx="102" cy="116" r="26"/><circle class="team b" cx="298" cy="116" r="26"/>
+            <text x="164" y="133" class="big">3</text><text x="200" y="128" class="mid">:</text><text x="236" y="133" class="big">2</text>
+            <path class="timeline" d="M78 174H322"/><path class="timeline on" d="M78 174H322"/>
+            </svg>
+            <div class="show-text">
+              <span class="tag">Šport · <b>8šport</b></span>
+              <h3>Každý gól hneď.</h3>
+              <p>Živé skóre, tabuľky, detaily zápasov a správy na jednom mieste.</p>
+              <a class="btn primary" href="https://8sport.pages.dev" target="_blank" rel="noopener">Otvoriť ↗</a>
+            </div>
+          </article>
+          <article class="show" data-project="Cloudy" data-key="Cloudy" style="--c:#06b6d4">
+            <svg class="art art-weather" viewBox="0 0 400 240" aria-hidden="true">
+            <g class="iso"><path style="--d:0s" d="M-20 46C60 4 120 96 210 52S350 10 420 60"/><path style="--d:0.5s" d="M-20 86C60 44 120 136 210 92S350 50 420 100"/><path style="--d:1s" d="M-20 126C60 84 120 176 210 132S350 90 420 140"/><path style="--d:1.5s" d="M-20 166C60 124 120 216 210 172S350 130 420 180"/><path style="--d:2s" d="M-20 206C60 164 120 256 210 212S350 170 420 220"/></g>
+            <circle class="sun" cx="252" cy="88" r="34"/>
+            <path class="cloud" d="M150 170a36 36 0 0 1 8-71 50 50 0 0 1 94 8 32 32 0 0 1-4 63z"/>
+            </svg>
+            <div class="show-text">
+              <span class="tag">Počasie · <b>Cloudy</b></span>
+              <h3>Počasie do hĺbky.</h3>
+              <p>Mapy, izobary a viac predpovedných modelov pre Európu.</p>
+              <a class="btn primary" href="https://cloudy8.pages.dev/#m=icon_eu&amp;r=latest&amp;l=temperature&amp;lv=sfc&amp;o=isobars&amp;v=19.60,48.70,5.40" target="_blank" rel="noopener">Otvoriť ↗</a>
+            </div>
+          </article>
+          <article class="show" data-project="Hex‑Pulse" data-key="Hex‑Pulse" style="--c:#ec4899">
+            <svg class="art art-lock" viewBox="0 0 400 240" aria-hidden="true">
+            <g class="hexes"><path style="--d:0s" class="hex" d="M70 32l24 14v28l-24 14-24-14v-28z"/><path style="--d:0.22s" class="hex" d="M122 62l24 14v28l-24 14-24-14v-28z"/><path style="--d:0.44s" class="hex" d="M70 92l24 14v28l-24 14-24-14v-28z"/><path style="--d:0.66s" class="hex" d="M122 122l24 14v28l-24 14-24-14v-28z"/><path style="--d:0.88s" class="hex" d="M330 62l24 14v28l-24 14-24-14v-28z"/><path style="--d:1.1s" class="hex" d="M278 32l24 14v28l-24 14-24-14v-28z"/><path style="--d:1.32s" class="hex" d="M330 122l24 14v28l-24 14-24-14v-28z"/><path style="--d:1.54s" class="hex" d="M278 92l24 14v28l-24 14-24-14v-28z"/><path style="--d:1.76s" class="hex" d="M200 10l24 14v28l-24 14-24-14v-28z"/><path style="--d:1.98s" class="hex" d="M200 174l24 14v28l-24 14-24-14v-28z"/></g>
+            <path class="beat" d="M10 120h104l16-34 22 70 18-36h60l16-54 22 90 16-36h106"/>
+            <g class="lock"><rect x="172" y="108" width="56" height="46" rx="10"/><path d="M184 108V96a16 16 0 0 1 32 0v12"/><circle cx="200" cy="131" r="6"/></g>
+            </svg>
+            <div class="show-text">
+              <span class="tag">Bezpečnosť · <b>Hex‑Pulse</b></span>
+              <h3>Trezor pod kontrolou.</h3>
+              <p>Heslá, dokumenty a prístupy šifrované cez AES‑256‑GCM.</p>
+              <a class="btn primary" href="https://hexpulse.pages.dev" target="_blank" rel="noopener">Otvoriť ↗</a>
+            </div>
+          </article>
+          <article class="show" data-project="FinStats" data-key="FinStats" style="--c:#14b8a6">
+            <svg class="art art-chart" viewBox="0 0 400 240" aria-hidden="true">
+            <path class="axis" d="M40 30v180h330"/>
+            <rect style="--d:0s" class="col" x="62" y="160" width="28" height="50" rx="6"/><rect style="--d:0.18s" class="col" x="112" y="128" width="28" height="82" rx="6"/><rect style="--d:0.36s" class="col" x="162" y="140" width="28" height="70" rx="6"/><rect style="--d:0.54s" class="col" x="212" y="94" width="28" height="116" rx="6"/><rect style="--d:0.72s" class="col" x="262" y="106" width="28" height="104" rx="6"/><rect style="--d:0.8999999999999999s" class="col" x="312" y="62" width="28" height="148" rx="6"/>
+            <path class="trend" d="M76 150L126 118 176 132 226 82 276 96 326 44"/>
+            </svg>
+            <div class="show-text">
+              <span class="tag">Finančné údaje · <b>FinStats</b></span>
+              <h3>Firmy v číslach.</h3>
+              <p>Údaje a orientačné skóre spoločností podľa názvu alebo IČO.</p>
+              <a class="btn primary" href="https://statsfin.pages.dev/" target="_blank" rel="noopener">Otvoriť ↗</a>
+            </div>
+          </article>
+        </div>
+        </div>
+        <div class="wrap"><div class="show-bar" aria-hidden="true"><i></i></div></div>
+      </div>
     </section>
 
   <section class="band" id="o-mne" data-scene>
@@ -325,7 +416,7 @@
   </section>
 
   <section class="divider" data-scene aria-label="Predel">
-    <p class="quote" data-depth=".35">Od nápadu po hotovú aplikáciu.</p>
+    <p class="quote" data-depth="-.1">Máš nápad? Poďme sa porozprávať.</p>
     <svg class="layer range r2" data-ridge="5" data-depth=".18" aria-hidden="true"></svg>
     <svg class="layer range r3" data-ridge="6" data-depth=".08" aria-hidden="true"></svg>
     <svg class="layer range r4" data-ridge="4" aria-hidden="true"></svg>
