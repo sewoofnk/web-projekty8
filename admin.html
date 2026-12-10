@@ -25,6 +25,9 @@
     .symbols { display: flex; flex-wrap: wrap; gap: 0.35rem; }
     #html { font-family: ui-monospace, Consolas, monospace; font-size: 0.85rem; }
     #preview { width: 100%; height: 320px; border: 1px solid var(--clr-border-hover); border-radius: 0.5rem; background: #fff; }
+    .site-row .moves { display: flex; flex: 0 0 100%; justify-content: flex-end; gap: 0.5rem; }
+    .site-row .move { min-width: 3rem; }
+    .site-row button:disabled { opacity: 0.35; cursor: default; }
     details { margin-top: 1.5rem; }
     .switch { display: inline-flex; align-items: center; gap: 0.4rem; cursor: pointer; font-size: 0.85rem; flex: none; }
     .switch input { appearance: none; -webkit-appearance: none; width: 2.6rem; height: 1.5rem; margin: 0; border-radius: 1rem;
@@ -107,7 +110,7 @@
       </form>
 
       <h2>Stránky na portáli</h2>
-      <p class="form-status">Vypnutím „Na webe“ stránka z portálu zmizne a dá sa kedykoľvek zapnúť späť. „Vymazať“ ju zmaže natrvalo.</p>
+      <p class="form-status">Vypnutím „Na webe“ stránka z portálu zmizne a dá sa kedykoľvek zapnúť späť. „Vymazať“ ju zmaže natrvalo. Šípkami zmeníte poradie na webe (⤒ presunie na začiatok).</p>
       <div id="list"></div>
 
       <h2>Prihlásenie</h2>
@@ -157,8 +160,13 @@
     var loadedHtml = ''; // pôvodný kód upravovanej stránky
     var current = null; // posledné dáta zo servera
 
-    // Zjednotí pôvodné aj pridané stránky do jedného tvaru.
+    // Zjednotí pôvodné aj pridané stránky do jedného tvaru a zoradí ich ako na webe.
     function items(data) {
+      var order = data.order || [];
+      var place = function (item) {
+        var i = order.indexOf(keyOf(item));
+        return i === -1 ? order.length : i;
+      };
       return builtIn.map(function (original) {
         var changes = data.edits[original.name] || {};
         var values = Object.assign({ icon: '', color: '' }, original, changes);
@@ -166,7 +174,31 @@
         return { original: original, values: values, hidden: data.hidden.indexOf(original.name) !== -1 };
       }).concat(data.added.map(function (site) {
         return { id: site.id, hidden: !!site.off, values: Object.assign({ icon: '', color: '', status: 'active' }, site, { status: site.status || 'active' }) };
-      }));
+      })).sort(function (a, b) { return place(a) - place(b); });
+    }
+
+    function keyOf(item) {
+      return item.original ? item.original.name : item.id;
+    }
+
+    // Zmeny idú na server po jednej, aby sa pri rýchlom klikaní navzájom neprepísali.
+    var pending = Promise.resolve();
+    function queued(body) {
+      var result = pending.then(function () { return send(body); });
+      pending = result.catch(function () {});
+      return result;
+    }
+
+    function move(item, to) {
+      var keys = items(current).map(keyOf);
+      var from = keys.indexOf(keyOf(item));
+      if (to < 0 || to >= keys.length || to === from) return;
+      keys.splice(to, 0, keys.splice(from, 1)[0]);
+      current.order = keys;
+      render(current);
+      queued({ action: 'order', order: keys })
+        .then(function () { say('Poradie uložené.', 'ok'); })
+        .catch(function (e) { fail(e); });
     }
 
     // Pri pôvodnej stránke sa posielajú len polia, ktoré sa líšia od HTML.
@@ -189,7 +221,7 @@
     }
 
     function change(body, done) {
-      return send(body).then(function (data) { stopEditing(); render(data); say(done, 'ok'); })
+      return queued(body).then(function (data) { stopEditing(); render(data); say(done, 'ok'); })
         .catch(function (e) { fail(e); if (current) render(current); });
     }
 
@@ -237,7 +269,7 @@
       $('cancel').hidden = true;
     }
 
-    function row(item) {
+    function row(item, index, all) {
       var v = item.values;
       var div = document.createElement('div');
       div.className = 'site-row' + (item.hidden ? ' off' : '');
@@ -277,6 +309,21 @@
           if (confirm('Natrvalo vymazať „' + v.name + '“?')) change({ action: 'remove', id: item.id }, 'Vymazané.');
         }));
       }
+      var moves = document.createElement('span');
+      moves.className = 'moves';
+      [['⤒', 'na začiatok', 0], ['↑', 'vyššie', index - 1], ['↓', 'nižšie', index + 1]].forEach(function (m) {
+        var btn = button(m[0], function () {
+          move(item, m[2]);
+          // Po prekreslení vráti zameranie na rovnaké tlačidlo
+          var same = document.querySelector('[aria-label="' + btn.getAttribute('aria-label') + '"]');
+          if (same) same.focus({ preventScroll: true });
+        });
+        btn.className = 'move';
+        btn.setAttribute('aria-label', 'Posunúť ' + m[1] + ': ' + v.name);
+        btn.disabled = m[2] < 0 || m[2] >= all.length || m[2] === index;
+        moves.append(btn);
+      });
+      div.append(moves);
       $('list').append(div);
     }
 

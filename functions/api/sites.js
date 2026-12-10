@@ -13,7 +13,7 @@ const text = (value, max) => String(value || '').trim().slice(0, max);
 
 async function load(env) {
   const data = await env.SIGNUPS.get(KEY, 'json');
-  return { added: data?.added || [], hidden: data?.hidden || [], edits: data?.edits || {} };
+  return { added: data?.added || [], hidden: data?.hidden || [], edits: data?.edits || {}, order: data?.order || [] };
 }
 
 // Overí polia z formulára. Prázdne pole znamená "nezadané".
@@ -104,6 +104,10 @@ export async function onRequestPost({ request, env }) {
     else delete data.edits[target];
   } else if (action === 'remove') {
     data.added = data.added.filter((s) => s.id !== body.id);
+  } else if (action === 'order') {
+    // Poradie kariet: názvy pôvodných stránok a ID pridaných.
+    if (!Array.isArray(body.order) || body.order.length > 300) return reply({ error: 'Neplatné poradie' }, 400);
+    data.order = [...new Set(body.order.map((key) => text(key, 60)).filter(Boolean))];
   } else if (action === 'visibility') {
     // Pridaná stránka: vypnutie ju skryje, ale nezmaže.
     const found = data.added.find((s) => s.id === body.id);

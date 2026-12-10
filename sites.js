@@ -125,6 +125,18 @@
     setLook(item, changes);
   }
 
+  // Zoradí karty podľa poradia z adminu. Čo v ňom nie je, ostane na konci v pôvodnom poradí.
+  function sort(box, order) {
+    if (!box || !order || !order.length) return;
+    var place = function (node) {
+      var i = order.indexOf((node.querySelector('[data-key]') || node).dataset.key);
+      return i === -1 ? order.length : i;
+    };
+    Array.from(box.children)
+      .sort(function (a, b) { return place(a) - place(b); })
+      .forEach(function (node) { box.append(node); });
+  }
+
   function apply(data) {
     var grid = document.querySelector('.cards-grid');
     var list = document.querySelector('.detail-list');
@@ -132,6 +144,7 @@
 
     document.querySelectorAll(ITEMS).forEach(function (item) {
       var name = item.querySelector('h3').textContent.trim();
+      item.dataset.key = name;
       if (data.hidden.indexOf(name) !== -1) return (item.closest('.cell') || item).remove();
       var changes = edits[name] || {};
       edit(item, changes);
@@ -143,6 +156,7 @@
       [[grid, card], [list, detail]].forEach(function (pair) {
         if (!pair[0]) return;
         var made = pair[1](site);
+        made.item.dataset.key = site.id;
         made.item.style.setProperty('--icon-color', '#7c3aed');
         setLook(made.item, site);
         fileActions(made.item, site.url);
@@ -150,6 +164,9 @@
         setStatus(made.item, site.status);
       });
     });
+
+    sort(grid, data.order);
+    sort(list, data.order);
 
     if (window.portalRefresh) window.portalRefresh();
   }
