@@ -393,7 +393,21 @@
     }, { passive: true });
   }
 
+  /* ---------- Zákaz kopírovania ---------- */
+  // Do polí formulára sa dá písať, označovať aj vkladať ako obvykle.
+  var inField = function (e) { return !!(e.target.closest && e.target.closest('input, textarea')); };
+  ['copy', 'cut', 'contextmenu', 'dragstart', 'selectstart'].forEach(function (name) {
+    document.addEventListener(name, function (e) { if (!inField(e)) e.preventDefault(); });
+  });
+  addEventListener('keydown', function (e) {
+    if (!(e.ctrlKey || e.metaKey)) return;
+    var key = e.key.toLowerCase();
+    // uložiť stránku, zdrojový kód, tlač; mimo polí aj kopírovanie a označenie všetkého
+    if ('sup'.indexOf(key) > -1 || (!inField(e) && 'cxa'.indexOf(key) > -1)) e.preventDefault();
+  });
+
   /* ---------- Kontaktný formulár ---------- */
+  var opened = Date.now();
   var form = $('#contact-form'), status = $('#status');
   if (form) form.addEventListener('submit', function (e) {
     e.preventDefault();
@@ -401,6 +415,11 @@
     if (!form.checkValidity()) {
       status.textContent = 'Vyplňte prosím všetky polia správne.';
       status.classList.add('err');
+      return;
+    }
+    // Človek formulár nevyplní za pár sekúnd, bot áno
+    if (Date.now() - opened < 4000) {
+      status.textContent = 'Skontrolujte údaje a odošlite ešte raz.';
       return;
     }
     var btn = form.querySelector('button');

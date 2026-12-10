@@ -1,9 +1,11 @@
 // GET /api/signups?key=...  – zoznam e-mailov pre správcu (kľúč je premenná prostredia ADMIN_KEY)
+import { isKey } from '../_lib/auth.js';
+
 const cors = { 'Access-Control-Allow-Origin': '*', 'Cache-Control': 'no-store' };
 
 export async function onRequestGet({ request, env }) {
   const key = new URL(request.url).searchParams.get('key');
-  if (!env.ADMIN_KEY || key !== env.ADMIN_KEY) {
+  if (!(await isKey(request, env, key))) {
     return Response.json({ error: 'Zlý kľúč' }, { status: 401, headers: cors });
   }
   const emails = [];

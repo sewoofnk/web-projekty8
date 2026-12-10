@@ -299,3 +299,9 @@ h2{background:linear-gradient(100deg,var(--text) 40%,var(--accent) 50%,var(--tex
   .show .btn{margin-top:.8rem;padding:.6rem 1.2rem}
   .pin .intro{height:230vh}
 }
+
+/* Zákaz kopírovania (polia formulára ostávajú použiteľné) */
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+img,svg{-webkit-user-drag:none}
+@media print{body{display:none}}
