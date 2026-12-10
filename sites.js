@@ -68,7 +68,7 @@
     var isFile = /^\/p\//.test(site.url);
     return {
       tag: extra[0] || (isFile ? 'Mini projekt' : 'Web'),
-      desc: site.desc || extra[1] || (isFile ? 'Interaktívna stránka – otvor ju alebo si ju stiahni.' : 'Webový projekt – otvor ho a vyskúšaj.')
+      desc: site.desc || extra[1] || (isFile ? 'Interaktívna stránka – otvor ju a vyskúšaj.' : 'Webový projekt – otvor ho a vyskúšaj.')
     };
   }
 
@@ -101,16 +101,6 @@
     body.append(el('h3', '', site.name), el('span', 'detail-tag', info.tag), el('p', '', info.desc), links);
     article.append(iconBox(), body);
     return { outer: article, item: article };
-  }
-
-  // Nahraná HTML stránka dostane dve voľby: otvoriť alebo stiahnuť.
-  function fileActions(item, url) {
-    if (!/^\/p\//.test(url || '')) return;
-    var first = item.querySelector('a.card-link');
-    if (!first) return;
-    var save = el('a', 'link card-link', 'Stiahnuť ↓');
-    save.href = url + '?download';
-    first.replaceWith(link(el('a', 'link card-link', 'Otvoriť ↗'), url), save);
   }
 
   // Zmeny pôvodnej stránky z HTML. Dlhý popis v „O mne“ ostáva pôvodný.
@@ -148,7 +138,6 @@
       if (data.hidden.indexOf(name) !== -1) return (item.closest('.cell') || item).remove();
       var changes = edits[name] || {};
       edit(item, changes);
-      fileActions(item, changes.url);
       setStatus(item, changes.status || item.dataset.status);
     });
 
@@ -159,7 +148,6 @@
         made.item.dataset.key = site.id;
         made.item.style.setProperty('--icon-color', '#7c3aed');
         setLook(made.item, site);
-        fileActions(made.item, site.url);
         pair[0].append(made.outer);
         setStatus(made.item, site.status);
       });

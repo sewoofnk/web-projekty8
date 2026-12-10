@@ -1,4 +1,4 @@
-// GET /p/ID – otvorí HTML stránku z adminu, /p/ID?download ju stiahne ako súbor.
+// GET /p/ID – otvorí HTML stránku z adminu. /p/ID?download vydá súbor len správcovi (úprava v admine).
 // Stránka beží v "sandboxe" (cudzí pôvod), takže jej skripty sa nedostanú k prihláseniu správcu.
 import { isAdmin } from '../_lib/auth.js';
 
@@ -12,7 +12,8 @@ async function isOff(env, id) {
 
 export async function onRequestGet({ request, params, env }) {
   const file = await env.SIGNUPS.get('_file:' + params.id, 'json');
-  if (!file || ((await isOff(env, params.id)) && !(await isAdmin(request, env)))) {
+  const admin = !!file && (await isAdmin(request, env));
+  if (!file || (!admin && (await isOff(env, params.id)))) {
     return new Response('Stránka sa nenašla', { status: 404 });
   }
 
@@ -22,7 +23,7 @@ export async function onRequestGet({ request, params, env }) {
     'X-Content-Type-Options': 'nosniff',
     'Cache-Control': 'no-store',
   };
-  if (new URL(request.url).searchParams.has('download')) {
+  if (admin && new URL(request.url).searchParams.has('download')) {
     headers['Content-Disposition'] = `attachment; filename*=UTF-8''${encodeURIComponent(file.filename)}`;
   }
   return new Response(file.html, { headers });
