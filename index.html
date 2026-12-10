@@ -267,31 +267,15 @@
           </article>
         </div></div>
 
-        <div class="cell" id="jutube"><div class="reveal">
+        <div class="cell"><div class="reveal">
           <article class="glass card" style="--icon-color: #ef4444;">
             <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="5"/><path d="M10 9l5 3-5 3z" fill="currentColor"/></svg></div>
-            <span class="tag">Userscript do prehliadača</span>
+            <span class="tag">Videá</span>
             <h3 class="card-title">Jutube</h3>
-            <p class="card-desc">Videá, hudba a obsah na jednom mieste.</p>
+            <p class="card-desc">Videá bez komplikácií, aj pre televízor.</p>
             <div class="links card-footer">
-              <a class="link card-link" href="https://www.youtube.com/robots.txt#" target="_blank" rel="noopener">Otvoriť ↗</a>
-              <a class="link card-link" href="https://jutube8.pages.dev/" target="_blank" rel="noopener">Pre TV ↗</a>
-              <button type="button" class="link more" aria-expanded="false" aria-controls="d-jutube">Inštalácia <span aria-hidden="true">▾</span></button>
+              <a class="link card-link" href="https://jutube8.pages.dev/" target="_blank" rel="noopener">Otvoriť ↗</a>
             </div>
-            <div class="details" id="d-jutube"><div>
-              <ol>
-                <li>Nainštaluj do prehliadača <strong>Tampermonkey</strong> (alebo Violentmonkey).</li>
-                <li>Stiahni súbor <strong>jutube.user.js</strong> – odkaz ti pošleme e‑mailom.</li>
-                <li>Otvor stiahnutý súbor v prehliadači a klikni na <strong>Inštalovať</strong>.</li>
-                <li>Otvor <strong>youtube.com/robots.txt</strong> – tam sa Jutube spustí.</li>
-              </ol>
-            <div class="download-form">
-              <input type="email" id="jutube-email" placeholder="Zadaj svoj e-mail" autocomplete="email" required>
-              <label><input type="checkbox" id="jutube-privacy"> Súhlasím so spracovaním e-mailu na evidenciu stiahnutia.</label>
-              <button type="button" class="btn primary" onclick="downloadJutube()">Poslať odkaz na stiahnutie</button>
-              <p id="download-message" role="status"></p>
-            </div>
-            </div></div>
           </article>
         </div></div>
 
@@ -384,53 +368,6 @@
     </div>
   </footer>
 
-  <script>
-    // Jutube: pošle e-mailom odkaz na stiahnutie userscriptu
-    async function downloadJutube() {
-  const email = document.getElementById("jutube-email").value.trim();
-  const privacy = document.getElementById("jutube-privacy").checked;
-  const message = document.getElementById("download-message");
-
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-    message.textContent = "Zadaj platnú e-mailovú adresu.";
-    return;
-  }
-
-  if (!privacy) {
-    message.textContent = "Potvrď informáciu o spracovaní e-mailu.";
-    return;
-  }
-
-  message.textContent = "Spracovávam požiadavku...";
-
-  try {
-    const res = await fetch("/api/signup", {
-      method: "POST",
-      body: new URLSearchParams({ email })
-    });
-    if (!res.ok) throw new Error("signup");
-
-    const mail = await fetch("https://api.emailjs.com/api/v1.0/email/send", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        service_id: "service_tkr1t99",
-        template_id: "template_9mmw0th",
-        user_id: "z7lanO8JpI0hW5v_c",
-        template_params: {
-          email,
-          link: new URL("downloads/jutube.user.js", location.href).href
-        }
-      })
-    });
-    if (!mail.ok) throw new Error("mail");
-
-    message.textContent = "Odkaz na stiahnutie sme poslali na " + email + ". Ak ho nevidíš, pozri aj do spamu.";
-  } catch (error) {
-    message.textContent = "Chyba pri odosielaní. Skús znova.";
-  }
-}
-  </script>
   <script src="parallax.js"></script>
   <script src="sites.js"></script>
 </body>

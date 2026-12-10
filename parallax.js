@@ -229,12 +229,6 @@
     btn.querySelector('span').textContent = open ? '▴' : '▾';
   });
 
-  // Odkaz „Návod na inštaláciu“ z O mne rovno otvorí návod
-  function openFromHash() {
-    var btn = location.hash === '#jutube' && $('#jutube .more[aria-expanded="false"]');
-    if (btn) btn.click();
-  }
-
   /* ---------- Spustenie ---------- */
   addEventListener('scroll', queue, { passive: true });
   var lastWidth = 0;
@@ -287,5 +281,4 @@
 
   resize();
   refresh();
-  openFromHash();
 })();

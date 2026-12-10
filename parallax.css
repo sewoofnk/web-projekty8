@@ -185,11 +185,6 @@ nav a[aria-current="page"]{background:var(--surface-2);opacity:1}
 a[aria-disabled="true"]{pointer-events:none;opacity:.5}
 .cell{scroll-margin-top:90px}
 
-/* Jutube: formulár na poslanie odkazu */
-.download-form{display:flex;flex-direction:column;gap:.6rem;margin-top:1rem;font-size:.85rem;color:var(--muted)}
-.download-form label{display:flex;gap:.5rem;align-items:flex-start;margin:0;font-weight:500}
-.download-form .btn{align-self:flex-start;margin:0}
-
 /* ---------- Stránka O mne ---------- */
 .hero.small{height:62svh;min-height:440px}
 .hero.small h1{font-size:clamp(2.7rem,9vw,5.5rem)}
